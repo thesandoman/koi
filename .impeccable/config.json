@@ -15,6 +15,21 @@
         "value": "inter",
         "createdAt": "2026-11-25T04:10:50.810Z",
         "reason": "Owner's brand brief pins Inter for body text (koi-app-prompt.md Part E; PRODUCT.md Brand Commitments). Agent-applied, not confirmed in chat."
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "site/public/app/index.html"
+        ],
+        "createdAt": "2026-12-03T05:37:39.919Z",
+        "reason": "assistant: no pulsing element in this file; the flag comes from the linked maplibre/mapbox CSS, whose user-location pulse is never used (Koi never uses device location)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "helvetica",
+        "createdAt": "2026-12-03T05:37:39.942Z",
+        "reason": "assistant: vendored mapbox-gl CSS, third-party, only styles map controls"
       }
     ]
   }
