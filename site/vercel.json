@@ -70,6 +70,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/v1/:path*",
+      "destination": "/api/v1/index?path=:path*"
+    },
+    {
       "source": "/app/:path((?!_expo/|assets/).*)",
       "destination": "/app/"
     }

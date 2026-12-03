@@ -438,7 +438,8 @@ export function createApi({ pool, now = () => Date.now(), adminToken = process.e
     const send = (status, body) => { res.statusCode = status; res.setHeader("content-type", "application/json"); res.setHeader("cache-control", "no-store"); res.end(JSON.stringify(body)); };
     try {
       const url = new URL(req.url, "http://x");
-      const path = url.pathname.replace(/^\/api\/v1/, "") || "/";
+      // On Vercel every /api/v1/* is rewritten to one function with the original path in ?path=.
+      const path = url.pathname === "/api/v1/index" ? "/" + (url.searchParams.get("path") ?? "") : url.pathname.replace(/^\/api\/v1/, "") || "/";
       req.ip = String(req.headers["x-forwarded-for"] ?? req.socket?.remoteAddress ?? "").split(",")[0].trim();
       const origin = req.headers.origin;
       if (origin && req.method !== "GET" && new URL(origin).host !== req.headers.host) return send(403, { error: "origin" });
