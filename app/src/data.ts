@@ -1,36 +1,74 @@
 // Prototype data. The people are SAMPLE people for the on-device prototype, never real users.
 import type { Venue as CoreVenue, Slot } from "@/rules/pinky-core";
 
-export type AppVenue = CoreVenue & { nameEn: string; nameTh: string; x: number; y: number };
+export type AppVenue = CoreVenue & { nameEn: string; nameTh: string; x: number; y: number; lat: number; lng: number; precision: "exact" | "area"; featured: boolean };
 
-// x,y in an 800 x 1100 map space (north up, river on the left of centre). All are public places; none is a partner.
+// Koi picks: a hand-chosen starting set with real coordinates. They are not the limit: any public place on the map
+// (park, café, museum, market, temple...) can be pinned too. x,y is only for the offline schematic fallback.
 export const MAP_W = 800, MAP_H = 1100;
-const V = (key: string, nameEn: string, nameTh: string, kind: string, area: string, outdoor: boolean, x: number, y: number, backupKey: string | null = null): AppVenue =>
-  ({ key, nameEn, nameTh, kind, area, isPublic: true, active: true, outdoor, backupKey, safe: false, x, y });
-export const VENUES: AppVenue[] = [
-  V("rotfai", "Rot Fai Park", "สวนวชิรเบญจทัศ (สวนรถไฟ)", "walk", "chatuchak", true, 430, 70, "ortorkor"),
-  V("chatuchak", "Chatuchak Weekend Market", "ตลาดนัดจตุจักร", "market", "chatuchak", true, 560, 120, "ari"),
-  V("ortorkor", "Or Tor Kor Market", "ตลาด อ.ต.ก.", "market", "chatuchak", false, 680, 190),
-  V("ari", "Soi Ari cafés", "คาเฟ่ซอยอารีย์", "coffee", "ari", false, 470, 260),
-  V("queensirikit", "Queen Sirikit Park", "สวนสมเด็จพระนางเจ้าสิริกิติ์", "walk", "chatuchak", true, 610, 270, "ortorkor"),
-  V("trainmarket", "Train Night Market Ratchada", "ตลาดรถไฟ รัชดา", "market", "sukhumvit", true, 700, 350, "thonglor"),
-  V("jimthompson", "Jim Thompson House", "บ้านจิม ทอมป์สัน", "museum", "siam", false, 400, 400),
-  V("bacc", "Bangkok Art and Culture Centre", "หอศิลปวัฒนธรรมกรุงเทพฯ", "museum", "siam", false, 480, 440),
-  V("chulacentenary", "Chulalongkorn Centenary Park", "สวนจุฬาฯ 100 ปี", "walk", "silom", true, 540, 530, "bacc"),
-  V("thonglor", "Thonglor cafés", "คาเฟ่ทองหล่อ", "coffee", "thonglor", false, 700, 480),
-  V("lumphini", "Lumphini Park", "สวนลุมพินี", "walk", "silom", true, 520, 630, "bacc"),
-  V("benjakitti", "Benjakitti Park", "สวนเบญจกิติ", "walk", "sukhumvit", true, 670, 670, "bacc"),
-  V("phraarthit", "Phra Arthit riverside", "ริมน้ำถนนพระอาทิตย์", "walk", "old", true, 390, 600, "nationalmuseum"),
-  V("nationalmuseum", "Bangkok National Museum", "พิพิธภัณฑสถานแห่งชาติ พระนคร", "museum", "old", false, 330, 670),
-  V("watsaket", "Wat Saket (Golden Mount)", "วัดสระเกศ (ภูเขาทอง)", "temple", "old", true, 450, 710, "nationalmuseum"),
-  V("watarun", "Wat Arun riverside", "ริมน้ำวัดอรุณ", "walk", "old", true, 210, 780, "yaowarat"),
-  V("watpho", "Wat Pho", "วัดโพธิ์", "temple", "old", true, 350, 780, "nationalmuseum"),
-  V("paklongtalat", "Pak Khlong Talat flower market", "ปากคลองตลาด", "market", "old", false, 410, 850),
-  V("yaowarat", "Yaowarat street food", "อาหารริมทางเยาวราช", "streetfood", "yaowarat", false, 520, 890),
-  V("talatnoi", "Talat Noi street art walk", "ตลาดน้อย", "walk", "yaowarat", true, 430, 960, "yaowarat"),
-  V("bangkrachao", "Bang Krachao green lung", "บางกระเจ้า (ปอดสีเขียว)", "walk", "silom", true, 240, 1030, "bacc"),
+export const BANGKOK = { center: [100.5418, 13.7563] as [number, number], bounds: [[100.30, 13.50], [100.95, 14.05]] as [[number, number], [number, number]] };
+export type Precision = "exact" | "area";
+const V = (key: string, nameEn: string, nameTh: string, kind: string, area: string, outdoor: boolean, lat: number, lng: number, x: number, y: number, precision: Precision = "exact", backupKey: string | null = null): AppVenue =>
+  ({ key, nameEn, nameTh, kind, area, isPublic: true, active: true, outdoor, backupKey, safe: false, lat, lng, x, y, precision, featured: true });
+export const FEATURED: AppVenue[] = [
+  V("rotfai", "Rot Fai Park", "สวนวชิรเบญจทัศ (สวนรถไฟ)", "walk", "chatuchak", true, 13.81182, 100.55367, 430, 70, "exact", "ortorkor"),
+  V("chatuchak", "Chatuchak Weekend Market", "ตลาดนัดจตุจักร", "market", "chatuchak", true, 13.80027, 100.55112, 560, 120, "exact", "ari"),
+  V("ortorkor", "Or Tor Kor Market", "ตลาด อ.ต.ก.", "market", "chatuchak", false, 13.79713, 100.54757, 680, 190),
+  V("ari", "Soi Ari cafés", "คาเฟ่ซอยอารีย์", "coffee", "ari", false, 13.77971, 100.54462, 470, 260, "area"),
+  V("queensirikit", "Queen Sirikit Park", "สวนสมเด็จพระนางเจ้าสิริกิติ์", "walk", "chatuchak", true, 13.8066, 100.55111, 610, 270, "exact", "ortorkor"),
+  V("trainmarket", "Train Night Market Ratchada", "ตลาดรถไฟ รัชดา", "market", "sukhumvit", true, 13.76718, 100.56858, 700, 350, "exact", "thonglor"),
+  V("jimthompson", "Jim Thompson House", "บ้านจิม ทอมป์สัน", "museum", "siam", false, 13.74923, 100.52828, 400, 400),
+  V("bacc", "Bangkok Art and Culture Centre", "หอศิลปวัฒนธรรมกรุงเทพฯ", "museum", "siam", false, 13.74678, 100.53026, 480, 440),
+  V("chulacentenary", "Chulalongkorn Centenary Park", "สวนจุฬาฯ 100 ปี", "walk", "silom", true, 13.7385, 100.5286, 540, 530, "exact", "bacc"),
+  V("thonglor", "Thonglor cafés", "คาเฟ่ทองหล่อ", "coffee", "thonglor", false, 13.7242, 100.57857, 700, 480, "area"),
+  V("lumphini", "Lumphini Park", "สวนลุมพินี", "walk", "silom", true, 13.7306, 100.54154, 520, 630, "exact", "bacc"),
+  V("benjakitti", "Benjakitti Park", "สวนเบญจกิติ", "walk", "sukhumvit", true, 13.72922, 100.55852, 670, 670, "exact", "bacc"),
+  V("phraarthit", "Phra Arthit riverside", "ริมน้ำถนนพระอาทิตย์", "walk", "old", true, 13.76283, 100.49439, 390, 600, "exact", "nationalmuseum"),
+  V("nationalmuseum", "Bangkok National Museum", "พิพิธภัณฑสถานแห่งชาติ พระนคร", "museum", "old", false, 13.75818, 100.49148, 330, 670),
+  V("watsaket", "Wat Saket (Golden Mount)", "วัดสระเกศ (ภูเขาทอง)", "temple", "old", true, 13.75385, 100.50669, 450, 710, "exact", "nationalmuseum"),
+  V("watarun", "Wat Arun riverside", "ริมน้ำวัดอรุณ", "walk", "old", true, 13.7439, 100.48851, 210, 780, "exact", "yaowarat"),
+  V("watpho", "Wat Pho", "วัดโพธิ์", "temple", "old", true, 13.74635, 100.49274, 350, 780, "exact", "nationalmuseum"),
+  V("paklongtalat", "Pak Khlong Talat flower market", "ปากคลองตลาด", "market", "old", false, 13.74171, 100.49633, 410, 850),
+  V("yaowarat", "Yaowarat street food", "อาหารริมทางเยาวราช", "streetfood", "yaowarat", false, 13.7444, 100.50387, 520, 890, "area"),
+  V("talatnoi", "Talat Noi street art walk", "ตลาดน้อย", "walk", "yaowarat", true, 13.73345, 100.51297, 430, 960, "area", "yaowarat"),
+  V("bangkrachao", "Bang Krachao green lung", "บางกระเจ้า (ปอดสีเขียว)", "walk", "silom", true, 13.69645, 100.56672, 240, 1030, "area", "bacc"),
 ];
-export const venueByKey = new Map(VENUES.map((v) => [v.key, v]));
+/** Every place the app knows by key: the Koi picks plus any place the user pinned from the map. */
+export const VENUES = FEATURED;
+
+/** Kinds of public place Koi offers. Anything else on the map (homes, bars, hotels, offices) is never pinnable. */
+export const KINDS = ["walk", "coffee", "market", "museum", "temple", "streetfood", "food", "books"] as const;
+export type Kind = (typeof KINDS)[number];
+export const kindLabel: Record<Kind, { en: string; th: string }> = {
+  walk: { en: "Walks", th: "เดินเล่น" }, coffee: { en: "Coffee", th: "กาแฟ" }, market: { en: "Markets", th: "ตลาด" }, museum: { en: "Museums", th: "พิพิธภัณฑ์" },
+  temple: { en: "Temples", th: "วัด" }, streetfood: { en: "Street food", th: "อาหารริมทาง" }, food: { en: "Dinner", th: "มื้อค่ำ" }, books: { en: "Books", th: "หนังสือ" },
+};
+/** Map a map-data class (OpenMapTiles `class`/`subclass`, or a Mapbox `maki` icon) to a Koi kind, or null when it isn't an allowed public place. */
+export function kindFromPoi(cls: string | undefined, sub?: string | undefined): Kind | null {
+  const c = (cls ?? "").toLowerCase(), u = (sub ?? "").toLowerCase();
+  if (["park", "garden", "playground", "zoo", "aquarium", "viewpoint", "pier", "nature_reserve"].includes(c) || ["park", "garden", "viewpoint", "zoo", "aquarium", "pier"].includes(u)) return "walk";
+  if (["cafe", "coffee"].includes(c) || ["cafe", "coffee_shop"].includes(u)) return "coffee";
+  if (["marketplace", "market"].includes(c) || ["marketplace", "market"].includes(u)) return "market";
+  if (["museum", "art-gallery", "gallery", "arts_centre"].includes(c) || ["museum", "gallery", "arts_centre", "art-gallery"].includes(u)) return "museum";
+  if (["place_of_worship", "place-of-worship", "temple", "religious-buddhist"].includes(c) || ["buddhist", "temple", "place_of_worship"].includes(u)) return "temple";
+  if (["fast_food", "food_court"].includes(c) || ["food_court", "street_food"].includes(u)) return "streetfood";
+  if (["restaurant"].includes(c) || ["restaurant"].includes(u)) return "food";
+  if (["library", "bookstore", "books"].includes(c) || ["library", "books", "bookshop"].includes(u)) return "books";
+  return null; // bars, hotels, homes, offices, hospitals and the rest are deliberately not offered
+}
+export const KIND_OUTDOOR: Record<Kind, boolean> = { walk: true, coffee: false, market: true, museum: false, temple: true, streetfood: true, food: false, books: false };
+
+/** A place from the map's own data that the user chose. It is registered here so pins, plans and chats can find it by key. */
+export type Place = { key: string; nameEn: string; nameTh: string; kind: Kind; lat: number; lng: number };
+export const placeKey = (name: string, lat: number, lng: number) => `p_${name.toLowerCase().replace(/[^a-z0-9ก-๙]+/g, "").slice(0, 24)}_${lat.toFixed(3)}_${lng.toFixed(3)}`;
+export function registerPlace(pl: Place): AppVenue {
+  const have = venueByKey.get(pl.key);
+  if (have) return have;
+  const v: AppVenue = { key: pl.key, nameEn: pl.nameEn, nameTh: pl.nameTh, kind: pl.kind, area: "bangkok", isPublic: true, active: true, outdoor: KIND_OUTDOOR[pl.kind], backupKey: null, safe: false, lat: pl.lat, lng: pl.lng, x: 0, y: 0, precision: "exact", featured: false };
+  venueByKey.set(pl.key, v);
+  return v;
+}
+export const venueByKey = new Map<string, AppVenue>(FEATURED.map((v) => [v.key, v]));
 export const venueName = (v: AppVenue, lang: "en" | "th") => (lang === "th" ? v.nameTh : v.nameEn);
 
 export const AREAS: { id: string; en: string; th: string }[] = [

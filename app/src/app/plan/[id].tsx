@@ -107,7 +107,7 @@ export default function PlanSpace() {
 
           <Rule />
           <T v="title">{t("chat.h")}</T>
-          {pk.messages.length === 0 && <T muted>{t("chat.empty")}</T>}
+          {pk.messages.length === 0 && (<><T muted>{chosen ? t("chat.hello", { place: venueName(chosen, s.lang) }) : t("chat.empty")}</T>{chosen && canChat && <LinkText label={t("chat.startWith", { place: venueName(chosen, s.lang) })} onPress={() => setText(t("chat.starter", { place: venueName(chosen, s.lang) }))} />}</>)}
           {pk.messages.map((m) => (
             <View key={m.id} style={{ alignSelf: m.from === "me" ? "flex-end" : "flex-start", maxWidth: "85%", backgroundColor: m.from === "me" ? c.ink : c.bg2, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 10 }}>
               <T style={{ color: m.from === "me" ? c.bg : c.ink }}>{m.body}</T>

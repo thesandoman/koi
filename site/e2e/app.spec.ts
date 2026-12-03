@@ -97,3 +97,40 @@ test("the website demo: hold to hook, then paint free times", async ({ page }) =
   await expect(a).toHaveAttribute("aria-pressed", "true");
   await expect(e).toHaveAttribute("aria-pressed", "true");
 });
+
+test.describe("Places: the real Bangkok map", () => {
+  test("loads real map tiles, opens a Koi pick, pins and unpins it", async ({ page }) => {
+    const tiles: number[] = [];
+    page.on("response", (r) => { if (r.url().includes("tiles.openfreemap.org") && r.url().endsWith(".pbf")) tiles.push(r.status()); });
+    await page.goto("/app/places");
+    await expect(page.locator("canvas.maplibregl-canvas")).toBeVisible({ timeout: 30_000 });
+    await expect.poll(() => tiles.filter((s) => s === 200).length, { timeout: 30_000 }).toBeGreaterThan(0);
+    // A Koi pick is a button on the map. Tapping it opens the place sheet; the pin is private and can be undone.
+    await page.getByRole("button", { name: "Lumphini Park" }).first().click();
+    await expect(page.getByRole("button", { name: "Pin this place" })).toBeVisible();
+    await page.getByRole("button", { name: "Pin this place" }).click();
+    await expect(page.getByRole("button", { name: "Unpin" })).toBeVisible();
+    await page.getByRole("button", { name: "Unpin" }).click();
+    await expect(page.getByRole("button", { name: "Pin this place" })).toBeVisible();
+  });
+
+  test("falls back to the offline schematic when map tiles can't load", async ({ page }) => {
+    await page.route("**/tiles.openfreemap.org/**", (r) => r.abort());
+    await page.goto("/app/places");
+    await expect(page.getByText("Example places for this prototype.", { exact: false })).toBeVisible({ timeout: 30_000 });
+  });
+
+  test("duels turn answers into a private shortlist", async ({ page }) => {
+    await page.goto("/app/duels");
+    await expect(page.getByText("Where would you rather go?")).toBeVisible();
+    for (let i = 0; i < 7; i++) {
+      await page.getByRole("button", { name: /^Choose / }).first().click();
+      await page.waitForTimeout(150);
+    }
+    await expect(page.getByRole("button", { name: "Use my top places as pins" })).toBeVisible();
+    await page.getByRole("button", { name: "Use my top places as pins" }).click();
+    await page.waitForTimeout(800); // the app saves a moment after each change
+    await page.goto("/app/places");
+    await expect(page.getByText(/\d of 5 pinned/)).toBeVisible();
+  });
+});

@@ -15,6 +15,8 @@
     "expo-linking": "~58.0.17",
     "expo-router": "~58.0.32",
     "expo-status-bar": "~58.0.5",
+    "mapbox-gl": "^3.36.0",
+    "maplibre-gl": "^4.7.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -24,6 +26,7 @@
     "react-native-web": "^0.21.4"
   },
   "devDependencies": {
+    "@types/mapbox-gl": "^3.4.1",
     "@types/react": "~19.3.0",
     "typescript": "~6.0.3"
   },

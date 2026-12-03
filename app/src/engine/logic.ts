@@ -4,7 +4,7 @@ import {
   sharedPlaceOk, unlockProposal, unlocked, type CloseAnswer, type Person,
 } from "@/rules/pinky-core";
 import { scanMessage, staleClosed, unlockOk, type Scan } from "@/rules/koi-rules";
-import { personById, PEOPLE, REPLIES, toSlots, venueByKey, type Gender, type SamplePerson } from "@/data";
+import { FEATURED, personById, PEOPLE, REPLIES, registerPlace, toSlots, venueByKey, type Gender, type Place, type SamplePerson } from "@/data";
 import type { Lang } from "@/i18n";
 
 export type Msg = { id: string; from: "me" | "them"; body: string; at: number };
@@ -16,14 +16,22 @@ export type Pinky = {
 export type State = {
   loaded: boolean; lang: Lang; consent: boolean; onboarded: boolean;
   name: string; area: string; birthYear: number | null; gender: Gender | null; openTo: Gender[] | "everyone";
+  /** Three lines in the user's own words, shown on their profile. */
+  prompts: [string, string, string]; koiTone: number;
   datingOn: boolean; pins: string[]; hours: string[]; offset: number;
+  /** Places the user chose from the map that are not Koi picks, so pins, plans and chats can find them by key. */
+  places: Record<string, Place>;
+  /** Private Elo ratings from duels; never shown to or compared with anyone. */
+  ratings: Record<string, number>; plays: Record<string, number>; duels: number;
+  /** Places the user has been to: month only, never who with. */
+  been: Record<string, string>;
   taps: Record<string, { at: number; unlockAt: number | null }>;
   ended: string[]; blocked: string[]; reported: string[]; pinkies: Pinky[];
   toast: { n: number; key: string } | null;
 };
 export const initialState = (): State => ({
   loaded: false, lang: "en", consent: false, onboarded: false, name: "", area: "ari", birthYear: null, gender: null, openTo: "everyone",
-  datingOn: true, pins: [], hours: [], offset: 0, taps: {}, ended: [], blocked: [], reported: [], pinkies: [], toast: null,
+  prompts: ["", "", ""], koiTone: 0, datingOn: true, pins: [], hours: [], offset: 0, places: {}, ratings: {}, plays: {}, duels: 0, been: {}, taps: {}, ended: [], blocked: [], reported: [], pinkies: [], toast: null,
 });
 
 export const myAge = (s: State, now: number) => (s.birthYear ? new Date(now).getUTCFullYear() - s.birthYear : 30);
@@ -194,3 +202,56 @@ export function tick(s: State, now: number, lang: Lang): State {
 }
 
 export { PLACE_SETTINGS, endedKey };
+
+
+// ---------------------------------------------------------------- places and duels --
+
+/** Pin a place from the map. Places that are not Koi picks are registered so the rest of the app can look them up. */
+export function pinPlace(s: State, place: Place): State {
+  if (s.pins.includes(place.key)) return { ...s, pins: s.pins.filter((k) => k !== place.key) };
+  if (s.pins.length >= 5) return s;
+  if (!venueByKey.has(place.key) || !venueByKey.get(place.key)!.featured) registerPlace(place);
+  return { ...s, places: venueByKey.get(place.key)?.featured ? s.places : { ...s.places, [place.key]: place }, pins: [...s.pins, place.key] };
+}
+export const markBeen = (s: State, key: string, month: string | null): State => {
+  const { [key]: _gone, ...rest } = s.been;
+  return { ...s, been: month ? { ...s.been, [key]: month } : rest };
+};
+
+/** Everything a duel can draw from: the Koi picks and every place the user has pinned. */
+export const duelPool = (s: State) => [...FEATURED.map((v) => v.key), ...Object.keys(s.places)];
+
+/**
+ * Two places of the SAME kind (a café is never ranked against a temple), preferring the ones we know least about
+ * and, among those, the closest in rating, so every answer teaches us something. Once a few kinds have a clear winner,
+ * the winners meet each other.
+ */
+export function nextPair(s: State, rnd: () => number = Math.random): [string, string] | null {
+  const keys = duelPool(s).filter((k) => venueByKey.has(k));
+  const byKind = new Map<string, string[]>();
+  for (const k of keys) { const kind = venueByKey.get(k)!.kind; byKind.set(kind, [...(byKind.get(kind) ?? []), k]); }
+  const rating = (k: string) => s.ratings[k] ?? 1000, plays = (k: string) => s.plays[k] ?? 0;
+  let groups = [...byKind.values()].filter((g) => g.length >= 2);
+  if (s.duels >= 8 && s.duels % 4 === 0) {
+    const winners = [...byKind.values()].map((g) => [...g].sort((a, b) => rating(b) - rating(a))[0]).filter((k) => plays(k) > 0);
+    if (winners.length >= 2) groups = [winners];
+  }
+  if (!groups.length) return null;
+  const pairs: [string, string, number][] = [];
+  for (const g of groups) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) pairs.push([g[i], g[j], plays(g[i]) + plays(g[j]) + Math.abs(rating(g[i]) - rating(g[j])) / 200 + rnd() * 0.9]);
+  pairs.sort((a, b) => a[2] - b[2]);
+  const [a, b] = pairs[0];
+  return rnd() < 0.5 ? [a, b] : [b, a];
+}
+
+export function recordDuel(s: State, winner: string, loser: string): State {
+  const rw = s.ratings[winner] ?? 1000, rl = s.ratings[loser] ?? 1000, K = 32;
+  const e = 1 / (1 + 10 ** ((rl - rw) / 400));
+  return { ...s, duels: s.duels + 1, ratings: { ...s.ratings, [winner]: rw + K * (1 - e), [loser]: rl - K * (1 - e) }, plays: { ...s.plays, [winner]: (s.plays[winner] ?? 0) + 1, [loser]: (s.plays[loser] ?? 0) + 1 } };
+}
+export const topPlaces = (s: State, n = 5): string[] =>
+  Object.keys(s.plays).filter((k) => venueByKey.has(k)).sort((a, b) => (s.ratings[b] ?? 1000) - (s.ratings[a] ?? 1000)).slice(0, n);
+export const usePlaces = (s: State): State => {
+  const top = topPlaces(s);
+  return top.length >= 3 ? { ...s, pins: top } : s;
+};

@@ -5,7 +5,7 @@ import { AREAS, areaName, type Gender } from "@/data";
 import { assertAdult } from "@/rules/koi-rules";
 import { fonts, radius, useColors } from "@/theme";
 import { useKoi } from "@/engine/store";
-import { Btn, Chip, Private, Screen, T } from "@/components/ui";
+import { Btn, Chip, LinkText, Private, Screen, T } from "@/components/ui";
 import { MapCanvas } from "@/components/MapCanvas";
 import { HoursGrid } from "@/components/HoursGrid";
 
@@ -97,6 +97,7 @@ export default function Onboarding() {
         <T muted>{t("ob.pins.p")}</T>
         <MapCanvas pins={s.pins} onToggle={pin} />
         <T v="small" muted>{s.pins.length < 3 ? t("map.min") : t("map.count", { n: s.pins.length })}</T>
+        <LinkText label={t("places.duels")} tone="rose" onPress={() => router.push("/duels")} />
         <Btn variant="ink" label={t("common.next")} disabled={s.pins.length < 3} onPress={() => setStep(4)} />
       </Screen>
     );

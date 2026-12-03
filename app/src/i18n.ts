@@ -3,6 +3,14 @@ export type Lang = "en" | "th";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+ "me.hello": "This is you", "me.noName": "You", "me.around": "Lives around {area}", "me.ripple": "Touch the water", "me.swimming": "Your koi is swimming. People can find you.", "me.resting": "Your koi is resting. No one can find you.", "me.koiHint": "Switches whether you can be found", "me.letRest": "Let it rest", "me.wake": "Wake it up", "me.colour": "Change its colour",
+  "me.lines": "In your own words", "me.p1": "A perfect Sunday", "me.p2": "I'm looking for", "me.p3": "Ask me about", "me.write": "Write a line someone could smile at", "me.places": "Where you'd take someone", "me.noPlaces": "Pin a few places and they'll appear here.", "me.changePlaces": "Change them", "me.wander": "When you wander",
+  "chat.hello": "You both chose {place}. Say hello, or ask about it.", "chat.startWith": "Ask about {place}", "chat.starter": "What's your favourite thing about {place}?",
+ "places.search": "Search Bangkok", "places.searchHint": "A park, café, market, museum…", "places.noResults": "Nothing public matched. Try a park, café, market, museum or temple.", "places.all": "All", "places.duels": "Play duels",
+  "places.notAllowed": "Koi offers public places like parks, cafés, markets, museums and temples.", "places.wander": "Tap any park, café, market, museum or temple.", "places.area": "An area, not one exact spot", "places.likes": "A few people like this spot",
+  "sheet.pin": "Pin this place", "sheet.unpin": "Unpin", "sheet.been": "I've been here", "sheet.beenOn": "Been here, {month}", "sheet.close": "Close",
+  "map.privacy": "Map tiles come from {provider}, which can see your IP address and the area you view. Koi never sends your location.",
+  "duels.h": "Where would you rather go?", "duels.sub": "For a first date. Only you ever see your answers.", "duels.skip": "Neither", "duels.use": "Use my top places as pins", "duels.choose": "Choose {name}", "duels.count": "{n} chosen", "duels.empty": "No places to compare yet.",
   "tab.places": "Places", "tab.intros": "Intros", "tab.plans": "Plans", "tab.me": "Me",
   "common.next": "Next", "common.back": "Back", "common.cancel": "Cancel", "common.done": "Done", "common.ok": "OK",
   "ob.h": "Pick the place first.",
@@ -49,6 +57,14 @@ const en: Dict = {
 };
 
 const th: Dict = {
+ "me.hello": "นี่คือคุณ", "me.noName": "คุณ", "me.around": "อยู่แถว{area}", "me.ripple": "แตะผิวน้ำ", "me.swimming": "ปลาคาร์ฟของคุณกำลังว่ายน้ำ คนอื่นหาคุณเจอ", "me.resting": "ปลาคาร์ฟของคุณกำลังพัก ไม่มีใครหาคุณเจอ", "me.koiHint": "สลับว่าคนอื่นจะหาคุณเจอหรือไม่", "me.letRest": "ให้พักก่อน", "me.wake": "ปลุกให้ตื่น", "me.colour": "เปลี่ยนสี",
+  "me.lines": "ด้วยคำของคุณเอง", "me.p1": "วันอาทิตย์ที่ดีที่สุด", "me.p2": "ฉันกำลังมองหา", "me.p3": "ถามฉันเรื่อง", "me.write": "เขียนสักประโยคที่ใครสักคนจะยิ้มให้", "me.places": "ที่ที่คุณอยากพาใครไป", "me.noPlaces": "ปักหมุดสักสองสามที่ แล้วจะขึ้นที่นี่", "me.changePlaces": "เปลี่ยน", "me.wander": "ตอนที่คุณว่าง",
+  "chat.hello": "คุณทั้งคู่เลือก{place} ทักทายกัน หรือถามเรื่องที่นั่นได้เลย", "chat.startWith": "ถามเรื่อง{place}", "chat.starter": "สิ่งที่คุณชอบที่สุดเกี่ยวกับ{place}คืออะไร",
+ "places.search": "ค้นหาในกรุงเทพฯ", "places.searchHint": "สวน คาเฟ่ ตลาด พิพิธภัณฑ์…", "places.noResults": "ไม่พบสถานที่สาธารณะที่ตรงกัน ลองสวน คาเฟ่ ตลาด พิพิธภัณฑ์ หรือวัด", "places.all": "ทั้งหมด", "places.duels": "เล่นเลือกที่",
+  "places.notAllowed": "Koi เสนอเฉพาะสถานที่สาธารณะ เช่น สวน คาเฟ่ ตลาด พิพิธภัณฑ์ และวัด", "places.wander": "แตะสวน คาเฟ่ ตลาด พิพิธภัณฑ์ หรือวัดได้เลย", "places.area": "เป็นย่าน ไม่ใช่จุดเดียวที่แน่นอน", "places.likes": "มีคนไม่กี่คนที่ชอบที่นี่",
+  "sheet.pin": "ปักหมุดที่นี่", "sheet.unpin": "ยกหมุดออก", "sheet.been": "ฉันเคยไปแล้ว", "sheet.beenOn": "เคยไปแล้ว {month}", "sheet.close": "ปิด",
+  "map.privacy": "ภาพแผนที่มาจาก {provider} ซึ่งเห็นที่อยู่ IP ของคุณและพื้นที่ที่คุณดู Koi ไม่ส่งตำแหน่งของคุณ",
+  "duels.h": "อยากไปที่ไหนมากกว่า", "duels.sub": "สำหรับเดตแรก มีแค่คุณที่เห็นคำตอบ", "duels.skip": "ไม่เลือกทั้งสอง", "duels.use": "ใช้ที่ที่ชอบที่สุดเป็นหมุด", "duels.choose": "เลือก {name}", "duels.count": "เลือกแล้ว {n} ครั้ง", "duels.empty": "ยังไม่มีสถานที่ให้เปรียบเทียบ",
   "tab.places": "สถานที่", "tab.intros": "แนะนำ", "tab.plans": "แผน", "tab.me": "ฉัน",
   "common.next": "ถัดไป", "common.back": "กลับ", "common.cancel": "ยกเลิก", "common.done": "เสร็จ", "common.ok": "ตกลง",
   "ob.h": "เลือกสถานที่ก่อน",

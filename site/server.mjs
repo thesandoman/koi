@@ -17,11 +17,14 @@ const HEADERS = {
   "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
-  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
   "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
 };
 // The app (react-native-web) injects its own <style> tags, so /app needs inline styles; everything else stays strict.
-const APP_CSP = HEADERS["Content-Security-Policy"].replace("style-src 'self'", "style-src 'self' 'unsafe-inline'").replace("img-src 'self' data:", "img-src 'self' data: blob:").replace("font-src 'self'", "font-src 'self' data:");
+const APP_CSP = HEADERS["Content-Security-Policy"]
+  .replace("style-src 'self'", "style-src 'self' 'unsafe-inline'").replace("img-src 'self' data:", "img-src 'self' data: blob: https://tiles.openfreemap.org https://api.mapbox.com https://*.tiles.mapbox.com")
+  .replace("font-src 'self'", "font-src 'self' data:").replace("connect-src 'self'", "connect-src 'self' https://tiles.openfreemap.org https://api.mapbox.com https://events.mapbox.com https://*.tiles.mapbox.com https://nominatim.openstreetmap.org")
+  + "; worker-src 'self' blob:; child-src 'self' blob:";
 const gzCache = new Map();
 
 async function readBody(req, limit = 16_384) {
