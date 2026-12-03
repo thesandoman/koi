@@ -3,6 +3,7 @@ export type { Lang };
 
 const EXTRA: Record<Lang, Record<string, string>> = {
   en: {
+    "hero.live": "The Koi app, live", "app.fullscreen": "Open it full screen",
     "tap.mutualSam": "Sam and you both hooked pinkies.",
     "seg.you": "Your phone", "seg.sam": "Sam's phone", "seg.label": "Whose phone",
     "map.sheet": "Places you'd happily go",
@@ -20,6 +21,7 @@ const EXTRA: Record<Lang, Record<string, string>> = {
     "app.join": "Open the live app",
   },
   th: {
+    "hero.live": "แอป Koi ตัวจริง", "app.fullscreen": "เปิดเต็มหน้าจอ",
     "tap.mutualSam": "แซมกับคุณเกี่ยวก้อยกันทั้งคู่",
     "seg.you": "โทรศัพท์ของคุณ", "seg.sam": "โทรศัพท์ของแซม", "seg.label": "ดูจากโทรศัพท์ของใคร",
     "map.sheet": "สถานที่ที่คุณยินดีไป",

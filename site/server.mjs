@@ -24,6 +24,7 @@ const HEADERS = {
 const APP_CSP = HEADERS["Content-Security-Policy"]
   .replace("style-src 'self'", "style-src 'self' 'unsafe-inline'").replace("img-src 'self' data:", "img-src 'self' data: blob: https://tiles.openfreemap.org https://api.mapbox.com https://*.tiles.mapbox.com")
   .replace("font-src 'self'", "font-src 'self' data:").replace("connect-src 'self'", "connect-src 'self' https://tiles.openfreemap.org https://api.mapbox.com https://events.mapbox.com https://*.tiles.mapbox.com https://nominatim.openstreetmap.org")
+  .replace("frame-ancestors 'none'", "frame-ancestors 'self'")
   + "; worker-src 'self' blob:; child-src 'self' blob:";
 const gzCache = new Map();
 

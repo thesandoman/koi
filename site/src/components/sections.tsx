@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { AREAS, DAY_ORDER, PARTS } from "@/data";
 import { useKoi } from "@/state";
 import { Btn, LinkBtn } from "@/components/ui/button";
+import { LiveApp } from "./LiveApp";
 import { PhoneFrame, PhoneScrollHero } from "@/components/ui/phone";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { MapScreen } from "@/components/map";
@@ -52,7 +53,7 @@ export function Hero() {
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 flex h-[44rem] justify-center overflow-hidden">
           {[34, 52, 72].map((r) => <span key={r} className="absolute top-[18rem] -translate-y-1/2 rounded-full border border-border/70" style={{ width: `${r}rem`, height: `${r}rem` }} />)}
         </div>
-        <PhoneFrame size="hero"><MapScreen /></PhoneFrame>
+        <PhoneFrame size="hero"><LiveApp path="/places" title={t("hero.live")} /></PhoneFrame>
       </div>
       <p className="mx-auto mt-6 max-w-[40ch] text-center text-sm text-muted-foreground">{t("map.fine")}</p>
     </PhoneScrollHero>
@@ -107,22 +108,13 @@ function HoursGrid() {
   );
 }
 
+const STEP_PATHS = ["/intros", "/plans", "/plans"] as const;
 function PhoneStage({ index }: { index: number }) {
-  const { s, dispatch, t } = useKoi();
-  const screen = index === 0 ? <TapScreen viewer={s.viewer} /> : index === 1 ? <PlanScreen /> : <CloseScreen viewer={s.viewer} />;
+  const { t } = useKoi();
   return (
     <div className="flex flex-col items-center gap-4">
-      <div className={index === 1 ? "invisible" : undefined} aria-hidden={index === 1}>
-        <SegmentedControl size="lg" label={t("seg.label")} value={s.viewer} onChange={(v) => dispatch({ type: "viewer", v: v === "sam" ? "sam" : "you" })}
-          options={[{ value: "you", label: t("seg.you") }, { value: "sam", label: t("seg.sam") }]} />
-      </div>
-      <PhoneFrame>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={`${index}-${index === 1 ? "" : s.viewer}`} className="h-full" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}>
-            {screen}
-          </motion.div>
-        </AnimatePresence>
-      </PhoneFrame>
+      <PhoneFrame><LiveApp path={STEP_PATHS[index]} title={t("hero.live")} /></PhoneFrame>
+      <LinkBtn variant="plain" href="/app">{t("app.fullscreen")}</LinkBtn>
     </div>
   );
 }
@@ -142,17 +134,6 @@ export function How() {
     return () => io.disconnect();
   }, [dispatch]);
 
-  const controls = [
-    <Toggle key="a" on={s.samHooks} onChange={(v) => dispatch({ type: "sam", on: v })} label={t("private.sam")} />,
-    <div key="b" className="max-w-full overflow-x-auto"><HoursGrid /></div>,
-    <div key="c" className="flex flex-col items-start gap-3">
-      <p className="max-w-[44ch] text-sm text-muted-foreground">{t("close.hint")}</p>
-      <div className="flex flex-wrap gap-2">
-        {!(s.answer === "yes" || s.deadline) && <Btn variant="ink" onClick={() => dispatch({ type: "skip48" })}>{t("close.skip")}</Btn>}
-        {(s.answer !== null || s.deadline) && <Btn variant="quiet" onClick={() => dispatch({ type: "resetClose" })}>{t("close.reset")}</Btn>}
-      </div>
-    </div>,
-  ];
 
   return (
     <section id="how" aria-label={t("nav.how")} className="mx-auto grid max-w-6xl gap-x-20 px-5 pt-16 lg:grid-cols-[minmax(0,28rem)_auto] lg:justify-center">
@@ -161,7 +142,6 @@ export function How() {
           <article key={st.id} id={st.id} data-step={i} className="flex flex-col justify-center gap-5 py-14 lg:min-h-[100dvh]">
             <h2 className="max-w-[16ch] text-[clamp(2rem,4.4vw,3.25rem)] font-bold leading-[1.02] tracking-[-0.03em]">{t(st.h)}</h2>
             {st.p.map((k) => <p key={k} className="max-w-[46ch] text-[17px] text-muted-foreground">{t(k)}</p>)}
-            {controls[i]}
             <div className="mt-8 lg:hidden"><PhoneStage index={i} /></div>
           </article>
         ))}

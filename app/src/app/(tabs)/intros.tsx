@@ -11,7 +11,8 @@ import { HoldPinky } from "@/components/HoldPinky";
 import { LilyPad } from "@/components/LilyPad";
 import { Pond } from "@/components/Pond";
 import { BTYPES } from "@/btypes";
-import { dayIndex, facetsOf, linesFor, lText, planLabel, QUESTIONS, rhythmLabel } from "@/profiles";
+import { dayIndex, deckFor, facetsOf, lText, planLabel, rhythmLabel, sectionsFor } from "@/profiles";
+import { PromptView } from "@/components/PromptViews";
 import { Ripple } from "@/components/Ripple";
 
 /** One person is one whole screen of pond. Touch the water, read their line a word at a time, drift to the next. */
@@ -25,23 +26,15 @@ function Person({ p, active, h }: { p: SamplePerson; active: boolean; h: number 
   const pk = pinkyFor(s, p.id);
   const fx = facetsOf(p);
   const bt = BTYPES[fx.type];
-  const [step, setStep] = useState(0);
   const [tagOpen, setTagOpen] = useState(false);
-  const lines = linesFor(p, dayIndex(now()), step, 2);
-  const words = lText(lines[0].a, s.lang).split(s.lang === "th" ? /(?<=\s)/ : " ");
+  const [more, setMore] = useState(false);
+  const deck = deckFor(p, dayIndex(now()));
   const [shown, setShown] = useState(0);
+  const words = ["x"];
   const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  useEffect(() => () => { if (timer.current) clearInterval(timer.current); }, []);
   const ripple = (x: number, y: number) => { const id = Date.now() + Math.random(); hap("light"); setRipples((r) => [...r, { id, x, y }]); setTimeout(() => setRipples((r) => r.filter((q) => q.id !== id)), 2000); };
-  const reveal = () => {
-    if (shown >= words.length) return;
-    hap("light");
-    if (reduce) return setShown(words.length);
-    let i = shown;
-    timer.current = setInterval(() => { i++; setShown(i); if (i >= words.length && timer.current) clearInterval(timer.current); }, 90);
-  };
-  const done = shown >= words.length;
+  const reveal = () => { hap("light"); setShown(1); };
+  const done = shown >= 1;
 
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ minHeight: h, paddingHorizontal: 28, paddingTop: 20, paddingBottom: 56, gap: 16 }} scrollEnabled={active}>
@@ -56,27 +49,22 @@ function Person({ p, active, h }: { p: SamplePerson; active: boolean; h: number 
       {tagOpen && <T muted>{s.lang === "th" ? bt.tagTh : bt.tagEn}  {t("intros.typeNote")}</T>}
       {ripples.map((r) => <Ripple key={r.id} x={r.x} y={r.y} color={c.leaf} size={260} />)}
 
-      <View style={{ marginTop: 8, gap: 6 }}>
-        <T v="label" muted>{lText(QUESTIONS[lines[0].q], s.lang)}</T>
-        {done || reduce ? (
-          <T v="title" style={{ fontSize: 26, lineHeight: 33 }}>“{words.join(s.lang === "th" ? "" : " ")}”</T>
-        ) : shown === 0 ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={t("intros.read", { name })} onPress={reveal} style={{ minHeight: 56, justifyContent: "center" }}>
-            <T v="title" style={{ fontSize: 26, color: c.leaf, textDecorationLine: "underline" }}>{t("intros.read", { name })}</T>
-          </Pressable>
-        ) : (
-          <T v="title" style={{ fontSize: 26, lineHeight: 33 }}>“{words.slice(0, shown).join(s.lang === "th" ? "" : " ")}…</T>
-        )}
-        {(done || reduce) && lines[1] && (
-          <View style={{ marginTop: 10, gap: 2 }}>
-            <T v="label" muted>{lText(QUESTIONS[lines[1].q], s.lang)}</T>
-            <T v="title" style={{ fontSize: 20, lineHeight: 27 }}>“{lText(lines[1].a, s.lang)}”</T>
-          </View>
-        )}
-        {(done || reduce) && facetsOf(p).qa.length > 2 && <LinkText label={t("intros.another")} tone="muted" onPress={() => { setStep((x) => x + 1); setShown(words.length); }} />}
-      </View>
+      {!done && !reduce ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={t("intros.read", { name })} onPress={reveal} style={{ minHeight: 56, justifyContent: "center", marginTop: 8 }}>
+          <T v="title" style={{ fontSize: 26, color: c.leaf, textDecorationLine: "underline" }}>{t("intros.read", { name })}</T>
+        </Pressable>
+      ) : (
+        <View style={{ gap: 20, marginTop: 8 }}>{deck.map((a) => <PromptView key={a.p.id} a={a} />)}</View>
+      )}
 
       <T muted style={{ lineHeight: 26 }}>{[rhythmLabel(fx, s.lang), planLabel(fx, s.lang), ...fx.facts.map((x) => lText(x, s.lang))].join("  ·  ")}</T>
+      <LinkText label={more ? t("intros.less") : t("intros.more", { name })} tone="muted" onPress={() => setMore((x) => !x)} />
+      {more && sectionsFor(p, s.lang).map((sec) => (
+        <View key={sec.title.en} style={{ gap: 2 }}>
+          <T v="label" muted>{lText(sec.title, s.lang)}</T>
+          {sec.rows.map((r) => <T key={r.k}><T muted>{r.k}  </T>{r.v}</T>)}
+        </View>
+      ))}
 
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 4 }}>
         {p.interests.map((x, i) => <LilyPad key={x} label={x} delay={i * 700} onPress={(px, py) => ripple(px - 28, py - 160)} />)}

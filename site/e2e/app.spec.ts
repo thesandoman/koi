@@ -76,26 +76,13 @@ test("the whole flow works: onboarding, private hook, unlock, plan, chat nudge, 
   expect(problems, problems.join("\n")).toEqual([]);
 });
 
-test("the website demo: hold to hook, then paint free times", async ({ page }) => {
+test("the website shows the real app in the phone, and it is usable", async ({ page }) => {
   await page.goto("/");
-  // Pin three places on the demo map, then hold the pinky ring to hook (a plain click must not complete it).
-  for (const place of ["Lumphini Park", "Or Tor Kor Market", "Yaowarat street food"]) await page.getByRole("button", { name: `Pin ${place}` }).first().click();
-  const ring = page.getByRole("button", { name: "Hook pinkies" }).first();
-  await ring.scrollIntoViewIfNeeded();
-  await ring.click();
-  await expect(page.getByText("Hold it down, or click twice").locator("visible=true")).toBeVisible();
-  await hold(page, "Hook pinkies");
-  await expect(page.getByText("Your pinky is out.").locator("visible=true")).toBeVisible();
-  // Drag across the Saturday dots to paint them.
-  const a = page.locator('[data-slot="6-a"]'), e = page.locator('[data-slot="6-e"]');
-  await a.scrollIntoViewIfNeeded();
-  const ba = (await a.boundingBox())!, be = (await e.boundingBox())!;
-  await page.mouse.move(ba.x + ba.width / 2, ba.y + ba.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(be.x + be.width / 2, be.y + be.height / 2, { steps: 8 });
-  await page.mouse.up();
-  await expect(a).toHaveAttribute("aria-pressed", "true");
-  await expect(e).toHaveAttribute("aria-pressed", "true");
+  const frame = page.frameLocator('iframe[title="The Koi app, live"]').first();
+  await expect(frame.getByRole("button", { name: /Search Bangkok|Get started/ }).first()).toBeVisible({ timeout: 40_000 });
+  await expect(page.getByRole("heading", { name: "Pick the place first." })).toBeVisible();
+  // The old technical demo is gone: no switches for "Sam", no paint-your-hours grid.
+  await expect(page.getByText("Sam hooks pinkies too")).toHaveCount(0);
 });
 
 test.describe("Places: the real Bangkok map", () => {

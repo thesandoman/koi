@@ -1,5 +1,6 @@
-import { PEOPLE, type SamplePerson } from "@/data";
+import { type SamplePerson } from "@/data";
 import type { Lang } from "@/i18n";
+import { bankById, BILL, BKKTIME, COMM, ENERGY, PUNCTUAL, STORY, TRAVEL, type Opt, type Prompt, optText } from "@/bank";
 
 type L = { en: string; th: string };
 const l = (en: string, th: string): L => ({ en, th });
@@ -72,3 +73,69 @@ export function linesFor(p: SamplePerson, day: number, step: number, n = 2) {
 export const lText = (x: L, lang: Lang) => (lang === "th" ? x.th : x.en);
 export const rhythmLabel = (f: Facets, lang: Lang) => (f.rhythm === "night" ? lText(l("Night owl", "นกฮูกกลางคืน"), lang) : lText(l("Early riser", "คนตื่นเช้า"), lang));
 export const planLabel = (f: Facets, lang: Lang) => (f.plan === "spont" ? lText(l("Spontaneous", "ไปตามใจ"), lang) : lText(l("Planner", "นักวางแผน"), lang));
+
+// ---- decks and sections -------------------------------------------------------------------------
+
+/** A prompt in a person's deck, with their answer. Sample answers are seeded, so they stay the same each visit. */
+export type Answered =
+  | { p: Extract<Prompt, { kind: "text" }>; text: L }
+  | { p: Extract<Prompt, { kind: "slider" }>; value: number }
+  | { p: Extract<Prompt, { kind: "scale" }>; value: number }
+  | { p: Extract<Prompt, { kind: "choice" }>; pick: string }
+  | { p: Extract<Prompt, { kind: "multi" }>; picks: string[] }
+  | { p: Extract<Prompt, { kind: "rank" }>; order: string[] };
+
+const hash = (s: string) => { let n = 7; for (const c of s) n = (n * 33 + c.charCodeAt(0)) >>> 0; return n; };
+const seeded = (key: string) => rng(hash(key));
+const pick = <T,>(r: () => number, xs: T[]) => xs[Math.floor(r() * xs.length)];
+const shuffle = <T,>(r: () => number, xs: T[]) => xs.map((x) => [r(), x] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+
+const SLIDERS = ["spice", "early_late", "plan_spont", "walk_km", "coffee_cups", "aircon"];
+const SCALES = ["chatty_scale", "adventure_food", "deep_talk", "karaoke_brave", "reply_speed", "date_pace"];
+const CHOICES = ["mango_sticky", "bts_boat", "sunrise_sunset", "mall_market", "cat_dog", "call_text", "rain_plan", "meet_where", "date_view"];
+const MULTIS = ["perfect_weekend", "friend_qualities", "bkk_neighbourhoods", "feel_at_home", "rank_bkk_food", "rank_weekend"];
+
+function answer(p: SamplePerson, pr: Prompt, f: Facets): Answered {
+  const r = seeded(p.id + pr.id);
+  if (pr.kind === "slider") {
+    let v = pr.min + Math.round(r() * (pr.max - pr.min));
+    if (pr.id === "early_late") v = f.rhythm === "early" ? 1 + Math.floor(r() * 3) : 7 + Math.floor(r() * 3);
+    if (pr.id === "plan_spont") v = f.plan === "planner" ? 1 + Math.floor(r() * 3) : 7 + Math.floor(r() * 3);
+    return { p: pr, value: v };
+  }
+  if (pr.kind === "scale") return { p: pr, value: 1 + Math.floor(r() * 5) };
+  if (pr.kind === "choice") return { p: pr, pick: pick(r, pr.opts).k };
+  if (pr.kind === "multi") return { p: pr, picks: shuffle(r, pr.opts).slice(0, 1 + Math.floor(r() * pr.max)).map((x) => x.k) };
+  if (pr.kind === "rank") return { p: pr, order: shuffle(r, pr.opts).map((x) => x.k) };
+  const t = f.qa.find((x) => x.q === pr.id);
+  return { p: pr as Extract<Prompt, { kind: "text" }>, text: t ? t.a : l("", "") };
+}
+
+/** Six prompts per member, mixed kinds: two they wrote, a slider, a scale, a this-or-that, and a pick-or-rank. The deck order turns daily. */
+export function deckFor(p: SamplePerson, day: number): Answered[] {
+  const f = facetsOf(p);
+  const r = seeded(p.id + "deck");
+  const texts = shuffle(r, f.qa.map((x) => x.q)).slice(0, 2);
+  const ids = [...texts, pick(r, SLIDERS), pick(r, SCALES), pick(r, CHOICES), pick(r, MULTIS)];
+  const deck = ids.map((id) => answer(p, bankById.get(id)!, f));
+  const shift = day % deck.length;
+  return [...deck.slice(shift), ...deck.slice(0, shift)];
+}
+
+export type Row = { k: L; v: string };
+/** The "How I connect / My Bangkok / Out and about" rows, seeded per person. */
+export function sectionsFor(p: SamplePerson, lang: Lang): { title: L; rows: { k: string; v: string }[] }[] {
+  const f = facetsOf(p);
+  const r = seeded(p.id + "sec");
+  const t = (x: Opt) => optText(x, lang);
+  const comm = shuffle(r, COMM).slice(0, 2).map(t).join(", ");
+  const hint = (id: string) => p.id.length + id.length;
+  return [
+    { title: l("How I connect", "การสื่อสารของฉัน"), rows: [
+      { k: lang === "th" ? "ติดต่อ" : "Style", v: comm }, { k: lang === "th" ? "พลังงาน" : "Energy", v: t(pick(r, ENERGY)) } ] },
+    { title: l("My Bangkok", "กรุงเทพฯ ของฉัน"), rows: [
+      { k: lang === "th" ? "เรื่องราว" : "Story", v: t(pick(r, STORY)) }, { k: lang === "th" ? "อยู่มา" : "Here for", v: t(pick(r, BKKTIME)) }, { k: lang === "th" ? "ย่าน" : "Area", v: p.area } ].map((x) => (x.k === "Area" || x.k === "ย่าน" ? { k: x.k, v: lang === "th" ? "" : "" } : x)).filter((x) => x.v) },
+    { title: l("Out and about", "เวลาออกไปเจอกัน"), rows: [
+      { k: lang === "th" ? "จ่ายบิล" : "The bill", v: t(pick(r, BILL)) }, { k: lang === "th" ? "เวลานัด" : "Punctuality", v: t(pick(r, PUNCTUAL)) }, { k: lang === "th" ? "เดินทาง" : "Getting around", v: shuffle(r, TRAVEL).slice(0, 2).map(t).join(", ") }, ...(hint("x") ? [] : []) ] },
+  ];
+}

@@ -3,6 +3,8 @@ export type Lang = "en" | "th";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+ "intros.more": "More about {name}", "intros.less": "Show less",
+
  "me.another": "Another question", "me.type": "Your Bangkok Type", "me.typeSub": "Four quick picks. Just for fun: it never ranks or hides anyone.", "me.typeShown": "Shown on your profile. Tap to hide.", "me.typeHidden": "Private. Tap to show it on your profile.",
 
  "intros.typeNote": "A playful Bangkok Type, never a score.", "intros.another": "Show other lines",
@@ -63,6 +65,8 @@ const en: Dict = {
 };
 
 const th: Dict = {
+ "intros.more": "เรื่องอื่น ๆ ของ{name}", "intros.less": "ซ่อน",
+
  "me.another": "ถามข้ออื่น", "me.type": "Bangkok Type ของคุณ", "me.typeSub": "เลือกสี่ข้อสั้น ๆ เพื่อความสนุก ไม่มีการจัดอันดับหรือซ่อนใคร", "me.typeShown": "แสดงบนโปรไฟล์ แตะเพื่อซ่อน", "me.typeHidden": "เป็นส่วนตัว แตะเพื่อแสดงบนโปรไฟล์",
 
  "intros.typeNote": "ชนิดคนกรุงเทพฯ แบบสนุก ๆ ไม่ใช่คะแนน", "intros.another": "ดูประโยคอื่น",
