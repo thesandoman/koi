@@ -10,18 +10,25 @@ import { LinkText, T, hap, useReducedMotion } from "@/components/ui";
 import { HoldPinky } from "@/components/HoldPinky";
 import { LilyPad } from "@/components/LilyPad";
 import { Pond } from "@/components/Pond";
+import { BTYPES } from "@/btypes";
+import { dayIndex, facetsOf, linesFor, lText, planLabel, QUESTIONS, rhythmLabel } from "@/profiles";
 import { Ripple } from "@/components/Ripple";
 
 /** One person is one whole screen of pond. Touch the water, read their line a word at a time, drift to the next. */
 function Person({ p, active, h }: { p: SamplePerson; active: boolean; h: number }) {
-  const { s, t, hook, stepBack } = useKoi();
+  const { s, t, hook, stepBack, now } = useKoi();
   const c = useColors();
   const router = useRouter();
   const reduce = useReducedMotion();
   const row = rowFor(s, p.id);
   const name = personName(p, s.lang);
   const pk = pinkyFor(s, p.id);
-  const words = (s.lang === "th" ? p.answerTh : p.answerEn).split(s.lang === "th" ? /(?<=\s)/ : " ");
+  const fx = facetsOf(p);
+  const bt = BTYPES[fx.type];
+  const [step, setStep] = useState(0);
+  const [tagOpen, setTagOpen] = useState(false);
+  const lines = linesFor(p, dayIndex(now()), step, 2);
+  const words = lText(lines[0].a, s.lang).split(s.lang === "th" ? /(?<=\s)/ : " ");
   const [shown, setShown] = useState(0);
   const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -43,10 +50,14 @@ function Person({ p, active, h }: { p: SamplePerson; active: boolean; h: number 
         <T v="small" muted>{areaName(p.area, s.lang)}</T>
         <T v="display" style={{ fontSize: 60, lineHeight: 62 }} accessibilityRole="header">{name}, {p.age}</T>
       </Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${bt.nameEn}`} accessibilityState={{ expanded: tagOpen }} onPress={() => { hap("light"); setTagOpen((x) => !x); }} style={{ alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 16, borderRadius: 999, backgroundColor: c.card, borderWidth: 1, borderColor: c.line }}>
+        <T v="small"><T v="label" style={{ color: c.leaf }}>{fx.type}</T>  {s.lang === "th" ? bt.nameTh : bt.nameEn}</T>
+      </Pressable>
+      {tagOpen && <T muted>{s.lang === "th" ? bt.tagTh : bt.tagEn}  {t("intros.typeNote")}</T>}
       {ripples.map((r) => <Ripple key={r.id} x={r.x} y={r.y} color={c.leaf} size={260} />)}
 
       <View style={{ marginTop: 8, gap: 6 }}>
-        <T v="label" muted>{s.lang === "th" ? p.promptTh : p.promptEn}</T>
+        <T v="label" muted>{lText(QUESTIONS[lines[0].q], s.lang)}</T>
         {done || reduce ? (
           <T v="title" style={{ fontSize: 26, lineHeight: 33 }}>“{words.join(s.lang === "th" ? "" : " ")}”</T>
         ) : shown === 0 ? (
@@ -56,7 +67,16 @@ function Person({ p, active, h }: { p: SamplePerson; active: boolean; h: number 
         ) : (
           <T v="title" style={{ fontSize: 26, lineHeight: 33 }}>“{words.slice(0, shown).join(s.lang === "th" ? "" : " ")}…</T>
         )}
+        {(done || reduce) && lines[1] && (
+          <View style={{ marginTop: 10, gap: 2 }}>
+            <T v="label" muted>{lText(QUESTIONS[lines[1].q], s.lang)}</T>
+            <T v="title" style={{ fontSize: 20, lineHeight: 27 }}>“{lText(lines[1].a, s.lang)}”</T>
+          </View>
+        )}
+        {(done || reduce) && facetsOf(p).qa.length > 2 && <LinkText label={t("intros.another")} tone="muted" onPress={() => { setStep((x) => x + 1); setShown(words.length); }} />}
       </View>
+
+      <T muted style={{ lineHeight: 26 }}>{[rhythmLabel(fx, s.lang), planLabel(fx, s.lang), ...fx.facts.map((x) => lText(x, s.lang))].join("  ·  ")}</T>
 
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 4 }}>
         {p.interests.map((x, i) => <LilyPad key={x} label={x} delay={i * 700} onPress={(px, py) => ripple(px - 28, py - 160)} />)}

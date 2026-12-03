@@ -9,9 +9,16 @@ import { LinkText, Rule, Screen, T, hap } from "@/components/ui";
 import { HoursGrid } from "@/components/HoursGrid";
 import { KoiFish } from "@/components/KoiFish";
 import { Petals } from "@/components/Petals";
+import { BTYPES } from "@/btypes";
+import { lText, QUESTIONS, QUESTION_IDS } from "@/profiles";
 import { Ripple } from "@/components/Ripple";
 
-const PROMPTS = ["me.p1", "me.p2", "me.p3"] as const;
+const AXES: { en: [string, string]; th: [string, string]; l: [string, string] }[] = [
+  { en: ["Buzz", "Chill"], th: ["คึกคัก", "ชิล"], l: ["B", "C"] },
+  { en: ["Discover", "Familiar"], th: ["ลองของใหม่", "ร้านประจำ"], l: ["D", "F"] },
+  { en: ["Move", "Savour"], th: ["ขยับตัว", "ละเมียด"], l: ["M", "S"] },
+  { en: ["New scene", "Heritage"], th: ["ซีนใหม่", "เมืองเก่า"], l: ["N", "H"] },
+];
 
 /** Your story, not your stats: a name, a koi you can colour, three lines in your own words, the places you'd take someone, and when you wander. */
 export default function Me() {
@@ -46,13 +53,44 @@ export default function Me() {
 
       <View style={{ paddingHorizontal: 28, gap: 22, paddingBottom: 20 }}>
         <T v="title" accessibilityRole="header">{t("me.lines")}</T>
-        {PROMPTS.map((k, i) => (
-          <View key={k} style={{ gap: 2 }}>
-            <T v="label" muted>{t(k)}</T>
-            <TextInput value={s.prompts[i]} onChangeText={(v) => setPrompt(i, v)} multiline accessibilityLabel={t(k)} placeholder={t("me.write")} placeholderTextColor={c.body}
-              style={{ color: c.ink, fontFamily: s.prompts[i] ? f.head : f.body, fontSize: s.prompts[i] ? 22 : 17, lineHeight: s.prompts[i] ? 30 : 24, paddingVertical: 6, paddingHorizontal: 0, borderBottomWidth: 1, borderBottomColor: c.line, minHeight: 48 }} />
+        {[0, 1, 2].map((i) => {
+          const q = s.qs[i];
+          return (
+            <View key={i} style={{ gap: 2 }}>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                <T v="label" muted>{lText(QUESTIONS[q], s.lang)}</T>
+                <LinkText label={t("me.another")} tone="muted" onPress={() => { const taken = s.qs; const next = QUESTION_IDS.find((x) => !taken.includes(x) && QUESTION_IDS.indexOf(x) > QUESTION_IDS.indexOf(q)) ?? QUESTION_IDS.find((x) => !taken.includes(x)) ?? q; const qs = [...s.qs] as [string, string, string]; qs[i] = next; set({ qs }); }} />
+              </View>
+              <TextInput value={s.prompts[i]} onChangeText={(v) => setPrompt(i, v)} multiline accessibilityLabel={lText(QUESTIONS[q], s.lang)} placeholder={t("me.write")} placeholderTextColor={c.body}
+                style={{ color: c.ink, fontFamily: s.prompts[i] ? f.head : f.body, fontSize: s.prompts[i] ? 22 : 17, lineHeight: s.prompts[i] ? 30 : 24, paddingVertical: 6, paddingHorizontal: 0, borderBottomWidth: 1, borderBottomColor: c.line, minHeight: 48 }} />
+            </View>
+          );
+        })}
+
+        <Rule />
+        <T v="title" accessibilityRole="header">{t("me.type")}</T>
+        <T v="small" muted>{t("me.typeSub")}</T>
+        {AXES.map((ax, i) => (
+          <View key={i} style={{ flexDirection: "row", columnGap: 26, alignItems: "center" }}>
+            {[0, 1].map((k) => {
+              const on = s.btCode[i] === ax.l[k];
+              return (
+                <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { hap("light"); const arr = (s.btCode.padEnd(4, "-")).split(""); arr[i] = ax.l[k]; set({ btCode: arr.join("") }); }} style={{ minHeight: 48, justifyContent: "center" }}>
+                  <T style={{ fontFamily: on ? f.semi : f.body, color: on ? c.leaf : c.body, textDecorationLine: on ? "underline" : "none" }}>{(s.lang === "th" ? ax.th : ax.en)[k]}</T>
+                </Pressable>
+              );
+            })}
           </View>
         ))}
+        {BTYPES[s.btCode] && (
+          <View style={{ gap: 2 }}>
+            <T v="display" style={{ fontSize: 30, lineHeight: 34 }}>{s.lang === "th" ? BTYPES[s.btCode].nameTh : BTYPES[s.btCode].nameEn}</T>
+            <T muted>{s.lang === "th" ? BTYPES[s.btCode].tagTh : BTYPES[s.btCode].tagEn}</T>
+            <Pressable accessibilityRole="switch" accessibilityState={{ checked: s.showType }} onPress={() => set({ showType: !s.showType })} style={{ minHeight: 48, justifyContent: "center" }}>
+              <T style={{ color: s.showType ? c.leaf : c.body, textDecorationLine: "underline" }}>{s.showType ? t("me.typeShown") : t("me.typeHidden")}</T>
+            </Pressable>
+          </View>
+        )}
 
         <Rule />
         <T v="title" accessibilityRole="header">{t("me.places")}</T>

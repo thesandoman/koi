@@ -41,7 +41,7 @@ export function Hero() {
     <PhoneScrollHero
       titleComponent={
         <>
-          <h1 className="font-heading text-[clamp(3.25rem,11vw,6rem)] font-extrabold leading-[0.92] tracking-[-0.035em]">{t("hero.h1")}</h1>
+          <h1 className="pt-24 font-heading text-[clamp(3.25rem,11vw,6rem)] font-extrabold leading-[0.92] tracking-[-0.035em]">{t("hero.h1")}</h1>
           <p className="mx-auto mt-4 max-w-[34ch] text-lg text-foreground sm:text-xl">{t("hero.lede")}</p>
           <p aria-live="polite" className="mx-auto mt-3 min-h-[2.9em] max-w-[44ch] text-[15px] font-medium text-muted-foreground">{hint}</p>
           <div className="mt-2 flex flex-col items-center gap-2"><LinkBtn variant="ink" href="/app">{t("app.join")}</LinkBtn><p className="max-w-[40ch] text-xs text-muted-foreground">{t("app.note")} {t("app.more")}</p></div>

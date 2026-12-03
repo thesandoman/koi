@@ -3,6 +3,10 @@ export type Lang = "en" | "th";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+ "me.another": "Another question", "me.type": "Your Bangkok Type", "me.typeSub": "Four quick picks. Just for fun: it never ranks or hides anyone.", "me.typeShown": "Shown on your profile. Tap to hide.", "me.typeHidden": "Private. Tap to show it on your profile.",
+
+ "intros.typeNote": "A playful Bangkok Type, never a score.", "intros.another": "Show other lines",
+
  "intros.read": "Read what {name} wrote", "intros.counter": "{n} of {total} today", "plans.s1": "Hooked", "plans.s2": "Place", "plans.s3": "Time", "plans.s4": "Both in", "places.shelf": "Your five", "places.slot": "Empty slot",
 
  "me.hello": "This is you", "me.noName": "You", "me.around": "Lives around {area}", "me.ripple": "Touch the water", "me.swimming": "Your koi is swimming. People can find you.", "me.resting": "Your koi is resting. No one can find you.", "me.koiHint": "Switches whether you can be found", "me.letRest": "Let it rest", "me.wake": "Wake it up", "me.colour": "Change its colour",
@@ -59,6 +63,10 @@ const en: Dict = {
 };
 
 const th: Dict = {
+ "me.another": "ถามข้ออื่น", "me.type": "Bangkok Type ของคุณ", "me.typeSub": "เลือกสี่ข้อสั้น ๆ เพื่อความสนุก ไม่มีการจัดอันดับหรือซ่อนใคร", "me.typeShown": "แสดงบนโปรไฟล์ แตะเพื่อซ่อน", "me.typeHidden": "เป็นส่วนตัว แตะเพื่อแสดงบนโปรไฟล์",
+
+ "intros.typeNote": "ชนิดคนกรุงเทพฯ แบบสนุก ๆ ไม่ใช่คะแนน", "intros.another": "ดูประโยคอื่น",
+
  "intros.read": "อ่านสิ่งที่{name}เขียน", "intros.counter": "{n} จาก {total} วันนี้", "plans.s1": "เกี่ยวก้อย", "plans.s2": "สถานที่", "plans.s3": "เวลา", "plans.s4": "ครบคู่", "places.shelf": "ห้าที่ของคุณ", "places.slot": "ช่องว่าง",
 
  "me.hello": "นี่คือคุณ", "me.noName": "คุณ", "me.around": "อยู่แถว{area}", "me.ripple": "แตะผิวน้ำ", "me.swimming": "ปลาคาร์ฟของคุณกำลังว่ายน้ำ คนอื่นหาคุณเจอ", "me.resting": "ปลาคาร์ฟของคุณกำลังพัก ไม่มีใครหาคุณเจอ", "me.koiHint": "สลับว่าคนอื่นจะหาคุณเจอหรือไม่", "me.letRest": "ให้พักก่อน", "me.wake": "ปลุกให้ตื่น", "me.colour": "เปลี่ยนสี",
