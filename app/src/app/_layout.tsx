@@ -53,9 +53,11 @@ function Shell() {
   const [loaded, fontError] = useFonts(FONT_FILES);
   // A font that fails to load must never leave the screen blank: fall back to system fonts.
   if (!(loaded || fontError) || !s.loaded) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
+  // Inside the website's phone, leave room for the phone's camera island.
+  const embedded = typeof window !== "undefined" && (() => { try { return window.self !== window.top; } catch { return true; } })();
   return (
     <View style={{ flex: 1, backgroundColor: c.bg2, alignItems: "center" }}>
-     <View style={{ flex: 1, width: "100%", maxWidth: 520, backgroundColor: c.bg }}>
+     <View style={{ flex: 1, width: "100%", maxWidth: 520, backgroundColor: c.bg, paddingTop: embedded ? 30 : 0 }}>
       <StatusBar style="auto" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: "fade_from_bottom" }} />
       <Toast />

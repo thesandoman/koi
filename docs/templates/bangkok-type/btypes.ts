@@ -1,4 +1,4 @@
-// The 16 Bangkok Types, borrowed from Jurrgun: playful characters on four non-political axes. They never rank or hide anyone.
+// The 16 Bangkok Types, Koi's own: playful characters on four non-political axes. They never rank or hide anyone.
 export type TypeCode = string;
 export const BTYPES: Record<string, { nameEn: string; nameTh: string; tagEn: string; tagTh: string }> = {
   BDMN: {"nameEn": "The Street Explorer", "nameTh": "นักลุยสายสตรีท", "tagEn": "Out the door, into the new.", "tagTh": "ออกจากบ้าน ไปหาสิ่งใหม่"},

@@ -3,6 +3,8 @@ export type Lang = "en" | "th";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+ "ideas.h": "Ideas for where to go", "ideas.use": "Use this place", "ideas.more": "Show other ideas", "safety.h": "Before you meet", "safety.show": "Safety tips", "openers.h": "Easy ways to start", "leave.h": "Leaving Koi?", "leave.why": "Why? One tap, or skip.", "leave.go": "Leave and delete my data", "leave.skip": "Skip and delete my data",
+
  "intros.more": "More about {name}", "intros.less": "Show less",
 
  "me.another": "Another question", "me.type": "Your Bangkok Type", "me.typeSub": "Four quick picks. Just for fun: it never ranks or hides anyone.", "me.typeShown": "Shown on your profile. Tap to hide.", "me.typeHidden": "Private. Tap to show it on your profile.",
@@ -49,8 +51,8 @@ const en: Dict = {
   "plan.safety": "First time meeting? Choose somewhere public and tell someone you trust your plan.", "plan.share": "Share your plan", "plan.choose": "Choose a place",
   "plan.shared": "You both pinned {place}.", "plan.noShared": "You didn't pin any of the same places. Choose one from the list.", "plan.late": "Late plan: choose somewhere that's open late.",
   "chat.h": "Chat", "chat.placeholder": "Message", "chat.send": "Send", "chat.limit": "Make a plan first: pick a place and a time to keep chatting.",
-  "chat.more": "A few more questions", "chat.nudge.link": "Links aren't sent in Koi.", "chat.nudge.contact": "Keep contact details until you've both confirmed the plan.",
-  "chat.nudge.money": "Koi never asks for money, and neither should anyone you've just met.", "chat.long": "That message is too long.", "chat.empty": "No messages yet.",
+  "chat.more": "A few more questions", "chat.nudge.link": "Links aren't sent in Koi.", "chat.nudge.contact": "You haven't met yet, so links, numbers and handles wait. When you both want to, use Share contact.",
+  "chat.nudge.money": "Koi never asks for money, and neither should anyone you've just met.", "chat.long": "Messages can be up to 500 characters.", "chat.empty": "Write a message first.",
   "ways.h": "Ways out", "ways.friends": "Back to friends (no message is sent)", "ways.kindly": "End kindly", "ways.block": "Block", "ways.report": "Report", "ways.reported": "Thanks. We've noted it.",
   "ways.blockConfirm": "Block {name}? They won't be told.", "ways.pick": "Choose a message to send",
   "end.thanks": "Thank you for the date. I hope you find the right person.", "end.friends": "I'd rather we were friends.", "end.not_ready": "I'm not ready right now. I'm sorry.",
@@ -65,6 +67,8 @@ const en: Dict = {
 };
 
 const th: Dict = {
+ "ideas.h": "ไอเดียว่าจะไปที่ไหน", "ideas.use": "ใช้ที่นี่", "ideas.more": "ดูไอเดียอื่น", "safety.h": "ก่อนไปเจอกัน", "safety.show": "เคล็ดลับความปลอดภัย", "openers.h": "เริ่มคุยแบบง่าย ๆ", "leave.h": "จะออกจาก Koi ไหม", "leave.why": "เพราะอะไร แตะข้อเดียว หรือข้ามก็ได้", "leave.go": "ออกและลบข้อมูลของฉัน", "leave.skip": "ข้ามและลบข้อมูลของฉัน",
+
  "intros.more": "เรื่องอื่น ๆ ของ{name}", "intros.less": "ซ่อน",
 
  "me.another": "ถามข้ออื่น", "me.type": "Bangkok Type ของคุณ", "me.typeSub": "เลือกสี่ข้อสั้น ๆ เพื่อความสนุก ไม่มีการจัดอันดับหรือซ่อนใคร", "me.typeShown": "แสดงบนโปรไฟล์ แตะเพื่อซ่อน", "me.typeHidden": "เป็นส่วนตัว แตะเพื่อแสดงบนโปรไฟล์",
@@ -111,8 +115,8 @@ const th: Dict = {
   "plan.safety": "เจอกันครั้งแรก? เลือกที่สาธารณะ และบอกคนที่ไว้ใจเรื่องแผนของคุณ", "plan.share": "แชร์แผนของคุณ", "plan.choose": "เลือกสถานที่",
   "plan.shared": "คุณทั้งคู่ปักหมุด{place}ไว้", "plan.noShared": "คุณไม่ได้ปักหมุดที่เดียวกันเลย เลือกจากรายการได้เลย", "plan.late": "แผนช่วงดึก: เลือกที่ที่เปิดดึก",
   "chat.h": "แชต", "chat.placeholder": "ข้อความ", "chat.send": "ส่ง", "chat.limit": "วางแผนก่อน: เลือกสถานที่และเวลาเพื่อคุยต่อ",
-  "chat.more": "ขอถามอีกนิดหน่อย", "chat.nudge.link": "Koi ไม่ส่งลิงก์", "chat.nudge.contact": "เก็บช่องทางติดต่อไว้ก่อน จนกว่าทั้งคู่จะยืนยันแผน",
-  "chat.nudge.money": "Koi ไม่เคยขอเงิน และคนที่เพิ่งรู้จักก็ไม่ควรขอเช่นกัน", "chat.long": "ข้อความยาวเกินไป", "chat.empty": "ยังไม่มีข้อความ",
+  "chat.more": "ขอถามอีกนิดหน่อย", "chat.nudge.link": "Koi ไม่ส่งลิงก์", "chat.nudge.contact": "ยังไม่ได้เจอกัน เลยยังส่งลิงก์ เบอร์ หรือไอดีไม่ได้ อยากแลกช่องทางติดต่อ ใช้ปุ่มแชร์ช่องทางติดต่อเมื่อพร้อมทั้งสองคน",
+  "chat.nudge.money": "Koi ไม่เคยขอเงิน และคนที่เพิ่งรู้จักก็ไม่ควรขอเช่นกัน", "chat.long": "ข้อความยาวได้ไม่เกิน 500 ตัวอักษร", "chat.empty": "พิมพ์ข้อความก่อนนะ",
   "ways.h": "ทางออก", "ways.friends": "กลับไปเป็นเพื่อน (ไม่มีข้อความถูกส่ง)", "ways.kindly": "จบอย่างนุ่มนวล", "ways.block": "บล็อก", "ways.report": "รายงาน", "ways.reported": "ขอบคุณ เราบันทึกไว้แล้ว",
   "ways.blockConfirm": "บล็อก{name}? เขาจะไม่ถูกแจ้ง", "ways.pick": "เลือกข้อความที่จะส่ง",
   "end.thanks": "ขอบคุณสำหรับการเจอกัน หวังว่าคุณจะเจอคนที่ใช่", "end.friends": "ฉันอยากเป็นเพื่อนกันมากกว่า", "end.not_ready": "ตอนนี้ฉันยังไม่พร้อม ขอโทษนะ",

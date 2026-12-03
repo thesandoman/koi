@@ -1,6 +1,6 @@
 /**
  * Bangkok Type: a portable, dependency-free quiz engine (TypeScript, no framework).
- * Source design: Jurrgun's vibe quiz v3. Drop this file and btypes.ts into any app.
+ * Koi's quiz design. Drop this file and btypes.ts into any app.
  *
  * Six categories, each a pair of poles. Four of them make the 4-letter code (16 types);
  * two are "flavours" that add a badge but no letter.

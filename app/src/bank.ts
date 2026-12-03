@@ -5,7 +5,7 @@ const l = (en: string, th: string): L => ({ en, th });
 export type Opt = { k: string } & L;
 const o = (k: string, en: string, th: string): Opt => ({ k, en, th });
 
-/** Prompt bank, from the Jurrgun profile spec. Kinds: text, slider, scale, choice, multi, rank. */
+/** Prompt bank, Koi's profile spec. Kinds: text, slider, scale, choice, multi, rank. */
 export type Prompt =
   | { id: string; kind: "text"; q: L }
   | { id: string; kind: "slider"; q: L; min: number; max: number; ends: [L, L] }

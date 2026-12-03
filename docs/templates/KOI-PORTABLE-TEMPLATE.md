@@ -11,14 +11,14 @@ Everything user-facing is bilingual English / Thai. Values in `code` are stored 
 | Bangkok Type quiz engine (scoring, seeded generator, 16 types) | `bangkok-type/bangkok-type.ts`, `bangkok-type/btypes.ts` | Runnable. `node --experimental-strip-types bangkok-type/self-test.ts` passes. |
 | Profile spec: prompt kinds, option lists, deck rules | section 4, source `app/src/bank.ts`, `app/src/profiles.ts` | Implemented in Koi |
 | Prompt views (slider, scale, choice, multi, rank) | `app/src/components/PromptViews.tsx` | Implemented in Koi |
-| Original spec this grew from | `jurrgun-profile-master-prompt.md` (the 984-line profile spec) | Source of option lists |
-| Quiz design record | Jurrgun repo: `design/reference/vibe-quiz-v3.md`, `src/vibe/` | Source of the algorithm |
+| Profile spec this grew from | `profile-master-prompt.md` (the 984-line profile spec) | Source of option lists |
+| Quiz design record | Koi's quiz design notes (the algorithm below) | Source of the algorithm |
 | Principal features and rules | section 6, source `app/src/rules/pinky-core.ts`, `koi-rules.ts` | Implemented, with Playwright tests |
 
 ## 1. Hard rules (carry these over unchanged)
 
 1. The type is **never** used to rank, filter or hide people. It is a playful self-description.
-2. Quiz items are about leisure only. Nothing about policy, religion, income, gender or identity. (Jurrgun retired its earlier civic quiz because those answers can reveal political opinion, which is sensitive data under Thailand's PDPA.)
+2. Quiz items are about leisure only. Nothing about policy, religion, income, gender or identity. (Koi's earlier civic quiz was retired because those answers can reveal political opinion, which is sensitive data under Thailand's PDPA.)
 3. Showing the type on a profile is the member's choice and is **off by default**. They can hide or delete it any time.
 4. No score, percentage or "compatibility" about people is ever shown.
 5. Short text answers: up to 140 characters. Photo captions: up to 80. Contact details typed into free text are masked.
@@ -51,7 +51,7 @@ The 16 codes are every combination of B/C, D/F, M/S, N/H: `BDMN BDMH BDSN BDSH B
 | `slider` | Drags 0 to 100 between two phrases | (value − 50) / 50 × the right end's pole |
 | `rank` | Orders four activities, two from each pole | Weights 3, 1, −1, −3 by position × pole, then ÷ 8 |
 
-Jurrgun also has `bothers` (which annoyance bothers you more, scored reversed) and `budget` (spread 10 coins over four activities, score = Σ coins × pole ÷ 10). Add them if you want the longer quiz.
+The full design also has `bothers` (which annoyance bothers you more, scored reversed) and `budget` (spread 10 coins over four activities, score = Σ coins × pole ÷ 10). Add them if you want the longer quiz.
 
 ### Session generation (deterministic and balanced)
 
@@ -62,7 +62,7 @@ Jurrgun also has `bothers` (which annoyance bothers you more, scored reversed) a
 - **Retakes** avoid ids already seen. No id repeats inside a session.
 - **Public view:** the browser never receives the category or pole (`toPublic`).
 - **Personalisation (optional):** lean scenes toward the member's district and interests.
-- **Variety comes from the bank.** Jurrgun's bank has 168 activities (14 per pole across 12 poles), 72 statements, 72 slider ends, 60 "bothers" items, 39 places, 19 situations, 15 times and 18 companions. Its design record puts the question space at about 93.7 million distinct questions. Adding one activity to a pole adds dozens of questions.
+- **Variety comes from the bank.** The full bank has 168 activities (14 per pole across 12 poles), 72 statements, 72 slider ends, 60 "bothers" items, 39 places, 19 situations, 15 times and 18 companions. Its design record puts the question space at about 93.7 million distinct questions. Adding one activity to a pole adds dozens of questions.
 
 ### Scoring
 
@@ -74,9 +74,9 @@ For each category: score = the mean of its item scores (skipped or invalid answe
 | 0.25 to 0.59 | leans |
 | below 0.25 | balanced |
 
-The code letter is the sign of the score. An exact tie leans to the member's latest answer by a hair (`1e-9`). Jurrgun additionally computes a 95% margin of error per letter and asks a follow-up when a letter is not settled; the portable module leaves that out, so add it if you need ranges.
+The code letter is the sign of the score. An exact tie leans to the member's latest answer by a hair (`1e-9`). The full design additionally computes a 95% margin of error per letter and asks a follow-up when a letter is not settled; the portable module leaves that out, so add it if you need ranges.
 
-**Type-linked scenarios** (Jurrgun's other half): each answer is written in the voice of one of the 16 types, usually at a real Bangkok place. A question shows four answers from four types: two opposite pairs, so every letter has two answers on each side. Picking one moves all four letters at once and counts as a vote for that type. Rule for new content: an answer must fit **all four** of its letters.
+**Type-linked scenarios** (The other half): each answer is written in the voice of one of the 16 types, usually at a real Bangkok place. A question shows four answers from four types: two opposite pairs, so every letter has two answers on each side. Picking one moves all four letters at once and counts as a vote for that type. Rule for new content: an answer must fit **all four** of its letters.
 
 ### Test it
 
@@ -103,7 +103,7 @@ The code letter is the sign of the score. An exact tie leans to the member's lat
 | `multi` | Soft chips for the picks (up to N, default 3) |
 | `rank` | A numbered list that fades down |
 
-The bank in `app/src/bank.ts` has 40 prompts with exact English and Thai strings, plus the option lists (communication, energy, story, time in Bangkok, bill, punctuality, travel). The full Jurrgun bank of 90 prompts, with photo and emoji kinds, is in `jurrgun-profile-master-prompt.md`.
+The bank in `app/src/bank.ts` has 40 prompts with exact English and Thai strings, plus the option lists (communication, energy, story, time in Bangkok, bill, punctuality, travel). The full bank of 90 prompts, with photo and emoji kinds, is in `profile-master-prompt.md`.
 
 ## 5. UI/UX principles (the part that makes it feel like Koi)
 
@@ -144,4 +144,4 @@ Each rule above has a function in `app/src/rules/` and a Playwright test in `sit
 
 ## 8. The prompt
 
-> Build [APP NAME] using `KOI-PORTABLE-TEMPLATE.md`, the `bangkok-type/` module and `jurrgun-profile-master-prompt.md` in this folder as the spec. Start by running `bangkok-type/self-test.ts`. Port the Bangkok Type quiz with my own bank of questions (leisure only, bilingual), then the profile deck and prompt views, then the UI/UX principles in section 5, then the principal features in section 6 one at a time, each with its own test. Ask before changing any hard rule in section 1. Propose the plan before writing code.
+> Build [APP NAME] using `KOI-PORTABLE-TEMPLATE.md`, the `bangkok-type/` module and `profile-master-prompt.md` in this folder as the spec. Start by running `bangkok-type/self-test.ts`. Port the Bangkok Type quiz with my own bank of questions (leisure only, bilingual), then the profile deck and prompt views, then the UI/UX principles in section 5, then the principal features in section 6 one at a time, each with its own test. Ask before changing any hard rule in section 1. Propose the plan before writing code.

@@ -11,6 +11,7 @@ import { KoiFish } from "@/components/KoiFish";
 import { Petals } from "@/components/Petals";
 import { BTYPES } from "@/btypes";
 import { lText, QUESTIONS, QUESTION_IDS } from "@/profiles";
+import { LEAVE_REASONS } from "@/ideas";
 import { Ripple } from "@/components/Ripple";
 
 const AXES: { en: [string, string]; th: [string, string]; l: [string, string] }[] = [
@@ -27,6 +28,8 @@ export default function Me() {
   const router = useRouter();
   const f = fonts[s.lang];
   const [confirm, setConfirm] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [why, setWhy] = useState("");
   const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
   const touch = (x: number, y: number) => { const id = Date.now(); hap("light"); setRipples((r) => [...r, { id, x, y }]); setTimeout(() => setRipples((r) => r.filter((q) => q.id !== id)), 2000); };
   const setPrompt = (i: number, v: string) => { if (graphemes(v) > 150) return; const p = [...s.prompts] as [string, string, string]; p[i] = v; set({ prompts: p }); };
@@ -116,6 +119,15 @@ export default function Me() {
             <LinkText label={t("common.cancel")} tone="muted" onPress={() => setConfirm(false)} />
           </>
         ) : <LinkText label={t("me.reset")} tone="muted" onPress={() => setConfirm(true)} />}
+        {!leaving ? <LinkText label={t("leave.h")} tone="muted" onPress={() => setLeaving(true)} /> : (
+          <View style={{ gap: 2 }}>
+            <T v="title">{t("leave.h")}</T>
+            <T v="small" muted>{t("leave.why")}</T>
+            {LEAVE_REASONS.map((r) => <Pressable key={r.k} accessibilityRole="button" accessibilityState={{ selected: why === r.k }} onPress={() => setWhy(r.k)} style={{ minHeight: 44, justifyContent: "center" }}><T style={{ color: why === r.k ? c.leaf : c.body, textDecorationLine: why === r.k ? "underline" : "none" }}>{lText(r, s.lang)}</T></Pressable>)}
+            <LinkText label={why ? t("leave.go") : t("leave.skip")} tone="rose" onPress={() => { reset(); router.replace("/onboarding"); }} />
+            <LinkText label={t("common.cancel")} tone="muted" onPress={() => { setLeaving(false); setWhy(""); }} />
+          </View>
+        )}
       </View>
     </Screen>
   );

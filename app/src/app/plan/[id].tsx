@@ -2,8 +2,10 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { IDEAS, SAFETY_TIPS, OPENERS, ideaSet, ideaWhen } from "@/ideas";
+import { dayIndex, lText } from "@/profiles";
 import { END_KINDLY, chatAllowed, type CloseAnswer } from "@/rules/pinky-core";
-import { personById, personName, venueByKey, venueName, VENUES } from "@/data";
+import { kindFromPoi, personById, personName, registerPlace, venueByKey, venueName, VENUES } from "@/data";
 import { closeView } from "@/engine/logic";
 import { sharedPlaceKeys } from "@/lib/shared";
 import { fmtTime } from "@/lib/format";
@@ -21,6 +23,8 @@ export default function PlanSpace() {
   const [text, setText] = useState("");
   const [note, setNote] = useState("");
   const [menu, setMenu] = useState<null | "open" | "kindly" | "block">(null);
+  const [ideaN, setIdeaN] = useState(0);
+  const [tips, setTips] = useState(false);
   const pk = s.pinkies.find((p) => p.id === id);
   const p = pk ? personById.get(pk.personId) : undefined;
 
@@ -79,6 +83,20 @@ export default function PlanSpace() {
           </View>
           <T v="small" muted>{shared.length > 0 && chosen ? t("plan.shared", { place: venueName(chosen, s.lang) }) : t("plan.noShared")}</T>
 
+          {!hasPlan || !both ? (
+            <View style={{ gap: 10 }}>
+              <T v="title">{t("ideas.h")}</T>
+              {(ideaSet(s.pins.map((k) => venueByKey.get(k)?.kind ?? ""), ideaN, dayIndex(now()), pk.id) ?? []).map((i) => (
+                <View key={i.key} style={{ gap: 2 }}>
+                  <T v="title" style={{ fontSize: 20 }}>{s.lang === "th" ? i.nameTh : i.nameEn}</T>
+                  <T muted>{ideaWhen(i, s.lang)}</T>
+                  <LinkText label={t("ideas.use")} tone="rose" onPress={() => { const v = registerPlace(i); place(pk.id, v.key); }} />
+                </View>
+              ))}
+              {ideaN < 2 && <LinkText label={t("ideas.more")} tone="muted" onPress={() => setIdeaN((n) => n + 1)} />}
+            </View>
+          ) : null}
+
           {!pk.confMe ? (
             <View style={{ alignItems: "center", opacity: hasPlan ? 1 : 0.4 }} pointerEvents={hasPlan ? "auto" : "none"}>
               <HoldPinky tone="leaf" name={chosen ? venueName(chosen, s.lang) : name} label={t("plan.confirm")} hint={t("hold.seal")} done={t("hold.sealed")} onComplete={() => confirm(pk.id)} />
@@ -92,6 +110,8 @@ export default function PlanSpace() {
           )}
           {pk.cleared && !both && <T v="small" muted>{t("plan.cleared")}</T>}
           <T v="small" muted>{t("plan.safety")}</T>
+          <LinkText label={t("safety.show")} tone="muted" onPress={() => setTips((x) => !x)} />
+          {tips && <View style={{ gap: 4 }}><T v="label" muted>{t("safety.h")}</T>{SAFETY_TIPS.map((x) => <T key={x.en}>{lText(x, s.lang)}</T>)}</View>}
           {hasPlan && <LinkText label={t("plan.share")} onPress={() => Share.share({ message: `${venueName(chosen!, "en")} · ${fmtTime(pk.startsAt!, "en")}` }).catch(() => {})} />}
 
           {(view === "ask" || view === "waiting") && (<><Rule />
@@ -107,7 +127,13 @@ export default function PlanSpace() {
 
           <Rule />
           <T v="title">{t("chat.h")}</T>
-          {pk.messages.length === 0 && (<><T muted>{chosen ? t("chat.hello", { place: venueName(chosen, s.lang) }) : t("chat.empty")}</T>{chosen && canChat && <LinkText label={t("chat.startWith", { place: venueName(chosen, s.lang) })} onPress={() => setText(t("chat.starter", { place: venueName(chosen, s.lang) }))} />}</>)}
+          {pk.messages.length === 0 && (<>
+            <T muted>{chosen ? t("chat.hello", { place: venueName(chosen, s.lang) }) : t("chat.empty")}</T>
+            {canChat && (<View style={{ gap: 2 }}>
+              <T v="label" muted>{t("openers.h")}</T>
+              {[0, 1, 2].map((k) => { const o = OPENERS[(pk.id.length * 3 + k * 3 + (chosen ? 1 : 0)) % OPENERS.length]; return <LinkText key={k} label={lText(o, s.lang)} tone="muted" onPress={() => setText(lText(o, s.lang))} />; })}
+            </View>)}
+          </>)}
           {pk.messages.map((m) => (
             <View key={m.id} style={{ alignSelf: m.from === "me" ? "flex-end" : "flex-start", maxWidth: "85%", backgroundColor: m.from === "me" ? c.ink : c.bg2, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 10 }}>
               <T style={{ color: m.from === "me" ? c.bg : c.ink }}>{m.body}</T>

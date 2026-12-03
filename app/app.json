@@ -29,8 +29,8 @@
       "output": "single",
       "name": "Koi",
       "shortName": "Koi",
-      "backgroundColor": "#14201B",
-      "themeColor": "#14201B"
+      "backgroundColor": "#1F1119",
+      "themeColor": "#1F1119"
     },
     "plugins": [
       "expo-font",

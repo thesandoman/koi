@@ -1,7 +1,7 @@
 // Koi-only pure rules that sit beside the unchanged pinky-core.ts.
 import type { Venue } from "./pinky-core";
 
-export const MESSAGE_MAX = 1000;
+export const MESSAGE_MAX = 500;
 export const STALE_DAYS = 5;
 export const PLAN_HORIZON_DAYS = 30;
 
