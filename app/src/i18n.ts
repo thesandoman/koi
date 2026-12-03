@@ -3,6 +3,7 @@ export type Lang = "en" | "th";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+ "ideas.hide": "Hide ideas",
  "quiz.take": "Take the Bangkok Type quiz", "quiz.retake": "Retake the quiz", "quiz.sub": "Ten moments, tap what's most you. Just for fun: it never ranks or hides anyone.", "quiz.tap": "Tap what's most you", "quiz.none": "None of these are me", "quiz.how": "How you seem to enjoy Bangkok right now", "quiz.start": "A starting point, not a label. People change; retake it any time.", "quiz.rough": "A rough start: answer all ten for a steadier read.", "quiz.close": "Close to:", "quiz.save": "Save to my profile",
 
  "me.restNote": "Resting: new people can't find you. Your plans and chats stay.", "intros.paused": "Your koi is resting. Wake it up in Me to meet people again.",
@@ -86,6 +87,7 @@ const en: Dict = {
 };
 
 const th: Dict = {
+ "ideas.hide": "ซ่อนไอเดีย",
  "quiz.take": "ทำควิซ Bangkok Type", "quiz.retake": "ทำควิซอีกครั้ง", "quiz.sub": "สิบสถานการณ์ แตะข้อที่เป็นตัวคุณที่สุด เพื่อความสนุก ไม่มีการจัดอันดับหรือซ่อนใคร", "quiz.tap": "แตะข้อที่เป็นตัวคุณที่สุด", "quiz.none": "ไม่มีข้อไหนเป็นฉันเลย", "quiz.how": "ตอนนี้คุณดูจะชอบกรุงเทพฯ แบบนี้", "quiz.start": "จุดเริ่มต้น ไม่ใช่ป้ายติดตัว คนเปลี่ยนได้ ทำใหม่ได้ทุกเมื่อ", "quiz.rough": "เป็นแค่จุดเริ่มต้น ตอบครบสิบข้อเพื่อผลที่นิ่งขึ้น", "quiz.close": "ใกล้เคียงกับ:", "quiz.save": "บันทึกในโปรไฟล์ของฉัน",
 
  "me.restNote": "กำลังพัก คนใหม่หาคุณไม่เจอ แผนและแชตยังอยู่", "intros.paused": "ปลาคาร์ฟของคุณกำลังพัก ปลุกได้ในแท็บ ฉัน เพื่อกลับมาเจอคนอีกครั้ง",

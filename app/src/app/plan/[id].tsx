@@ -25,6 +25,7 @@ export default function PlanSpace() {
   const [menu, setMenu] = useState<null | "open" | "kindly" | "block" | "report" | "help">(null);
   const [unsafe, setUnsafe] = useState(false);
   const [ideaN, setIdeaN] = useState(0);
+  const [ideasOpen, setIdeasOpen] = useState(false);
   const [tips, setTips] = useState(false);
   const pk = s.pinkies.find((p) => p.id === id);
   const p = pk ? personById.get(pk.personId) : undefined;
@@ -85,16 +86,24 @@ export default function PlanSpace() {
           <T v="small" muted>{shared.length > 0 && chosen ? t("plan.shared", { place: venueName(chosen, s.lang) }) : t("plan.noShared")}</T>
 
           {!hasPlan || !both ? (
-            <View style={{ gap: 10 }}>
-              <T v="title">{t("ideas.h")}</T>
-              {(ideaSet(s.pins.map((k) => venueByKey.get(k)?.kind ?? ""), ideaN, dayIndex(now()), pk.id) ?? []).map((i) => (
-                <View key={i.key} style={{ gap: 2 }}>
-                  <T v="title" style={{ fontSize: 20 }}>{s.lang === "th" ? i.nameTh : i.nameEn}</T>
-                  <T muted>{ideaWhen(i, s.lang)}</T>
-                  <LinkText label={t("ideas.use")} tone="rose" onPress={() => { const v = registerPlace(i); place(pk.id, v.key); }} />
-                </View>
-              ))}
-              {ideaN < 2 && <LinkText label={t("ideas.more")} tone="muted" onPress={() => setIdeaN((n) => n + 1)} />}
+            <View style={{ gap: 6 }}>
+              <LinkText label={ideasOpen ? t("ideas.hide") : t("ideas.h")} tone="muted" onPress={() => setIdeasOpen((x) => !x)} />
+              {ideasOpen && (
+                <>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={276} decelerationRate="fast" style={{ marginHorizontal: -24 }} contentContainerStyle={{ paddingHorizontal: 24, columnGap: 12 }}>
+                    {(ideaSet(s.pins.map((k) => venueByKey.get(k)?.kind ?? ""), ideaN, dayIndex(now()), pk.id) ?? []).map((i) => (
+                      <View key={i.key} style={{ width: 264, backgroundColor: c.bg2, borderRadius: 28, padding: 20, gap: 6, justifyContent: "space-between" }}>
+                        <View style={{ gap: 4 }}>
+                          <T v="title" style={{ fontSize: 20, lineHeight: 25 }}>{s.lang === "th" ? i.nameTh : i.nameEn}</T>
+                          <T v="small" muted numberOfLines={6}>{ideaWhen(i, s.lang)}</T>
+                        </View>
+                        <LinkText label={t("ideas.use")} tone="rose" onPress={() => { const v = registerPlace(i); place(pk.id, v.key); setIdeasOpen(false); }} />
+                      </View>
+                    ))}
+                  </ScrollView>
+                  {ideaN < 2 && <LinkText label={t("ideas.more")} tone="muted" onPress={() => setIdeaN((n) => n + 1)} />}
+                </>
+              )}
             </View>
           ) : null}
 
