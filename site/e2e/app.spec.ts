@@ -55,7 +55,7 @@ test("the whole flow works: onboarding, private hook, unlock, plan, chat nudge, 
   await page.getByRole("button", { name: "Start", exact: true }).click();
 
   // The hook is private: after tapping, only "your pinky is out" is shown.
-  await expect(page.getByText("Today's introductions")).toBeVisible();
+  await expect(page.getByText(/1 of \d+ today/)).toBeVisible();
   await hold(page, /Hook pinkies Mint/);
   await expect(page.getByText("Your pinky is out.")).toBeVisible();
   await expect(page.getByText("both hooked pinkies")).toHaveCount(0);

@@ -87,6 +87,19 @@ export default function Places() {
         ) : (
           <MapCanvas pins={s.pins.filter((k) => venueByKey.get(k)?.featured)} onToggle={(k) => { const v = venueByKey.get(k); if (v) open(v); }} height={Math.max(300, h - 70)} />
         )}
+        <View style={{ flexDirection: "row", justifyContent: "space-between", paddingTop: 8 }} accessibilityLabel={t("places.shelf")}>
+          {[0, 1, 2, 3, 4].map((n) => {
+            const k = s.pins[n]; const v = k ? venueByKey.get(k) : undefined;
+            return (
+              <Pressable key={n} accessibilityRole="button" accessibilityLabel={v ? venueName(v, s.lang) : t("places.slot")} onPress={() => (v ? open(v) : (setSearching(true), setResults(null)))} style={{ width: 62, alignItems: "center", minHeight: 64 }}>
+                <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: v ? c.leaf : "transparent", borderWidth: v ? 0 : 2, borderStyle: "dashed", borderColor: c.line }}>
+                  <T v="label" style={{ color: v ? c.card : c.body }}>{v ? String(n + 1) : "+"}</T>
+                </View>
+                <T v="label" muted numberOfLines={1} style={{ marginTop: 2, maxWidth: 62, textAlign: "center" }}>{v ? venueName(v, s.lang) : ""}</T>
+              </Pressable>
+            );
+          })}
+        </View>
         {!sel && <T v="small" muted style={{ textAlign: "center", paddingTop: 6 }}>{showReal ? t("places.wander") : t("map.fine")}</T>}
         {note && !sel ? <T v="small" style={{ color: c.rose, textAlign: "center" }}>{note}</T> : null}
       </View>

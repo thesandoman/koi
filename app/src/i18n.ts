@@ -3,6 +3,8 @@ export type Lang = "en" | "th";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+ "intros.read": "Read what {name} wrote", "intros.counter": "{n} of {total} today", "plans.s1": "Hooked", "plans.s2": "Place", "plans.s3": "Time", "plans.s4": "Both in", "places.shelf": "Your five", "places.slot": "Empty slot",
+
  "me.hello": "This is you", "me.noName": "You", "me.around": "Lives around {area}", "me.ripple": "Touch the water", "me.swimming": "Your koi is swimming. People can find you.", "me.resting": "Your koi is resting. No one can find you.", "me.koiHint": "Switches whether you can be found", "me.letRest": "Let it rest", "me.wake": "Wake it up", "me.colour": "Change its colour",
   "me.lines": "In your own words", "me.p1": "A perfect Sunday", "me.p2": "I'm looking for", "me.p3": "Ask me about", "me.write": "Write a line someone could smile at", "me.places": "Where you'd take someone", "me.noPlaces": "Pin a few places and they'll appear here.", "me.changePlaces": "Change them", "me.wander": "When you wander",
   "chat.hello": "You both chose {place}. Say hello, or ask about it.", "chat.startWith": "Ask about {place}", "chat.starter": "What's your favourite thing about {place}?",
@@ -57,6 +59,8 @@ const en: Dict = {
 };
 
 const th: Dict = {
+ "intros.read": "อ่านสิ่งที่{name}เขียน", "intros.counter": "{n} จาก {total} วันนี้", "plans.s1": "เกี่ยวก้อย", "plans.s2": "สถานที่", "plans.s3": "เวลา", "plans.s4": "ครบคู่", "places.shelf": "ห้าที่ของคุณ", "places.slot": "ช่องว่าง",
+
  "me.hello": "นี่คือคุณ", "me.noName": "คุณ", "me.around": "อยู่แถว{area}", "me.ripple": "แตะผิวน้ำ", "me.swimming": "ปลาคาร์ฟของคุณกำลังว่ายน้ำ คนอื่นหาคุณเจอ", "me.resting": "ปลาคาร์ฟของคุณกำลังพัก ไม่มีใครหาคุณเจอ", "me.koiHint": "สลับว่าคนอื่นจะหาคุณเจอหรือไม่", "me.letRest": "ให้พักก่อน", "me.wake": "ปลุกให้ตื่น", "me.colour": "เปลี่ยนสี",
   "me.lines": "ด้วยคำของคุณเอง", "me.p1": "วันอาทิตย์ที่ดีที่สุด", "me.p2": "ฉันกำลังมองหา", "me.p3": "ถามฉันเรื่อง", "me.write": "เขียนสักประโยคที่ใครสักคนจะยิ้มให้", "me.places": "ที่ที่คุณอยากพาใครไป", "me.noPlaces": "ปักหมุดสักสองสามที่ แล้วจะขึ้นที่นี่", "me.changePlaces": "เปลี่ยน", "me.wander": "ตอนที่คุณว่าง",
   "chat.hello": "คุณทั้งคู่เลือก{place} ทักทายกัน หรือถามเรื่องที่นั่นได้เลย", "chat.startWith": "ถามเรื่อง{place}", "chat.starter": "สิ่งที่คุณชอบที่สุดเกี่ยวกับ{place}คืออะไร",
