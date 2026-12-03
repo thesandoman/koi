@@ -3,6 +3,7 @@ export type Lang = "en" | "th";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+ "me.preview": "See how others see you", "me.previewHide": "Hide the preview",
  "places.searchShort": "Search",
  "about.show": "About {name}", "about.hide": "Hide their profile", "priv.matchesOn": "People I've hooked pinkies with can see my full profile", "priv.matchesOff": "Only my name, age and area show to people I've hooked pinkies with", "priv.matchesNote": "Only people you both hooked pinkies with. Nobody else ever sees it.",
 
@@ -90,6 +91,7 @@ const en: Dict = {
 };
 
 const th: Dict = {
+ "me.preview": "ดูว่าคนอื่นเห็นคุณอย่างไร", "me.previewHide": "ซ่อนตัวอย่าง",
  "places.searchShort": "ค้นหา",
  "about.show": "เกี่ยวกับ{name}", "about.hide": "ซ่อนโปรไฟล์ของเขา", "priv.matchesOn": "คนที่เกี่ยวก้อยกับฉันดูโปรไฟล์เต็มของฉันได้", "priv.matchesOff": "คนที่เกี่ยวก้อยกับฉันเห็นแค่ชื่อ อายุ และย่าน", "priv.matchesNote": "เฉพาะคนที่เกี่ยวก้อยกันทั้งคู่ คนอื่นไม่เห็นเลย",
 

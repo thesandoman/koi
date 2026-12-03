@@ -12,6 +12,9 @@ import { Petals } from "@/components/Petals";
 import { BTYPES } from "@/btypes";
 import { lText, QUESTIONS, QUESTION_IDS } from "@/profiles";
 import { LEAVE_REASONS } from "@/ideas";
+import { ProfileCard, type ProfileData } from "@/components/ProfileCard";
+import { bankById } from "@/bank";
+import type { Answered } from "@/profiles";
 import { Ripple } from "@/components/Ripple";
 
 const AXES: { en: [string, string]; th: [string, string]; l: [string, string] }[] = [
@@ -30,6 +33,7 @@ export default function Me() {
   const [confirm, setConfirm] = useState(false);
   const [pondW, setPondW] = useState(300);
   const [offAsk, setOffAsk] = useState(false);
+  const [preview, setPreview] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [why, setWhy] = useState("");
   const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
@@ -58,6 +62,15 @@ export default function Me() {
       </Pressable>
 
       <View style={{ paddingHorizontal: 28, gap: 22, paddingBottom: 20 }}>
+        <LinkText label={preview ? t("me.previewHide") : t("me.preview")} tone="rose" onPress={() => setPreview((x) => !x)} />
+        {preview && (
+          <View style={{ marginHorizontal: -28 }}>
+            <ProfileCard width={pondW + 56} p={{
+              id: "me", name: s.name || t("me.noName"), age: s.birthYear ? new Date().getUTCFullYear() - s.birthYear : undefined, area: s.area, typeCode: s.showType && s.btCode ? s.btCode : undefined, facts: [], interests: [],
+              deck: s.prompts.map((txt, i) => ({ p: bankById.get(s.qs[i])!, text: { en: txt, th: txt } })).filter((a) => a.p && (a as { text: { en: string } }).text.en) as Answered[],
+            } as ProfileData} />
+          </View>
+        )}
         <T v="title" accessibilityRole="header">{t("me.lines")}</T>
         {[0, 1, 2].map((i) => {
           const q = s.qs[i];
