@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { IDEAS, SAFETY_TIPS, OPENERS, ideaSet, ideaWhen } from "@/ideas";
 import { dayIndex, deckFor, facetsOf, lText, sectionsFor } from "@/profiles";
 import { PromptView } from "@/components/PromptViews";
-import { typeName } from "@/quiz";
+import { styleKinds, typeName } from "@/quiz";
 import { END_KINDLY, chatAllowed, type CloseAnswer } from "@/rules/pinky-core";
 import { kindFromPoi, personById, personName, registerPlace, venueByKey, venueName, VENUES } from "@/data";
 import { closeView } from "@/engine/logic";
@@ -94,7 +94,7 @@ export default function PlanSpace() {
               {ideasOpen && (
                 <>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={276} decelerationRate="fast" style={{ marginHorizontal: -24 }} contentContainerStyle={{ paddingHorizontal: 24, columnGap: 12 }}>
-                    {(ideaSet(s.pins.map((k) => venueByKey.get(k)?.kind ?? ""), ideaN, dayIndex(now()), pk.id) ?? []).map((i) => (
+                    {(ideaSet([...s.pins.map((k) => venueByKey.get(k)?.kind ?? ""), ...styleKinds(s.dateStyle)], ideaN, dayIndex(now()), pk.id) ?? []).map((i) => (
                       <View key={i.key} style={{ width: 264, backgroundColor: c.bg2, borderRadius: 28, padding: 20, gap: 6, justifyContent: "space-between" }}>
                         <View style={{ gap: 4 }}>
                           <T v="title" style={{ fontSize: 20, lineHeight: 25 }}>{s.lang === "th" ? i.nameTh : i.nameEn}</T>

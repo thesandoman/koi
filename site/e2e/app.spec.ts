@@ -127,3 +127,18 @@ test.describe("Places: the real Bangkok map", () => {
     await expect(page.getByRole("button", { name: "Empty slot" })).not.toHaveCount(5, { timeout: 15_000 });
   });
 });
+
+test("the Bangkok Type quiz runs end to end and gives a type", async ({ page }) => {
+  await page.goto("/app/quiz");
+  await expect(page.getByText("What's your Bangkok Type?")).toBeVisible();
+  await page.getByRole("button", { name: "Start" }).click();
+  // 16 moments (plus up to two follow-ups and the style questions): always take the first answer shown.
+  for (let n = 0; n < 24; n++) {
+    if (await page.getByRole("button", { name: "Save to my profile" }).isVisible()) break;
+    const first = page.getByRole("button").filter({ hasNotText: /None of these|Skip these|Cancel/ }).first();
+    await first.click();
+    await page.waitForTimeout(120);
+  }
+  await expect(page.getByRole("button", { name: "Save to my profile" })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText("A starting point, not a label.", { exact: false })).toBeVisible();
+});

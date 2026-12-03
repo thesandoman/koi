@@ -3,6 +3,8 @@ export type Lang = "en" | "th";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+ "quiz.q": "What's your Bangkok Type?", "quiz.intro": "{n} quick Bangkok moments, about 4 minutes. Only you see your answers.", "quiz.story": "Your Bangkok story", "quiz.start.btn": "Start", "story.local": "I live here", "story.newcomer": "New to Bangkok", "story.international": "Visiting from abroad", "quiz.styleNote": "How you date. This never changes your type.", "quiz.skipStyle": "Skip these",
+
  "me.preview": "See how others see you", "me.previewHide": "Hide the preview",
  "places.searchShort": "Search",
  "about.show": "About {name}", "about.hide": "Hide their profile", "priv.matchesOn": "People I've hooked pinkies with can see my full profile", "priv.matchesOff": "Only my name, age and area show to people I've hooked pinkies with", "priv.matchesNote": "Only people you both hooked pinkies with. Nobody else ever sees it.",
@@ -91,6 +93,8 @@ const en: Dict = {
 };
 
 const th: Dict = {
+ "quiz.q": "Bangkok Type ของคุณคืออะไร", "quiz.intro": "{n} สถานการณ์สั้น ๆ ในกรุงเทพฯ ใช้เวลาราว 4 นาที มีแค่คุณที่เห็นคำตอบ", "quiz.story": "เรื่องราวของคุณกับกรุงเทพฯ", "quiz.start.btn": "เริ่ม", "story.local": "ฉันอยู่ที่นี่", "story.newcomer": "เพิ่งย้ายมากรุงเทพฯ", "story.international": "มาเยือนจากต่างประเทศ", "quiz.styleNote": "สไตล์การเดตของคุณ ข้อนี้ไม่เปลี่ยนชนิดของคุณ", "quiz.skipStyle": "ข้ามข้อเหล่านี้",
+
  "me.preview": "ดูว่าคนอื่นเห็นคุณอย่างไร", "me.previewHide": "ซ่อนตัวอย่าง",
  "places.searchShort": "ค้นหา",
  "about.show": "เกี่ยวกับ{name}", "about.hide": "ซ่อนโปรไฟล์ของเขา", "priv.matchesOn": "คนที่เกี่ยวก้อยกับฉันดูโปรไฟล์เต็มของฉันได้", "priv.matchesOff": "คนที่เกี่ยวก้อยกับฉันเห็นแค่ชื่อ อายุ และย่าน", "priv.matchesNote": "เฉพาะคนที่เกี่ยวก้อยกันทั้งคู่ คนอื่นไม่เห็นเลย",
