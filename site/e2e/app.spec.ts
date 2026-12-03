@@ -46,9 +46,13 @@ test("the whole flow works: onboarding, private hook, unlock, plan, chat nudge, 
   await page.getByRole("button", { name: "Get started" }).click();
   await page.getByRole("button", { name: "I agree" }).click();
   await page.getByLabel("First name").fill("Aom");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click(); // area keeps its default
   await page.getByLabel("Birth year").fill("1996");
+  await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Woman", exact: true }).click();
   await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click(); // open to everyone
   for (const place of ["Lumphini Park", "Or Tor Kor Market", "Yaowarat street food"]) await page.getByRole("button", { name: `Pin ${place}` }).click();
   await page.getByRole("button", { name: "Next" }).click();
   for (const slot of ["Sat Evening", "Sat Afternoon", "Sun Morning"]) await page.getByRole("button", { name: slot }).click();

@@ -3,6 +3,8 @@ export type Lang = "en" | "th";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+ "ob.q.name": "What should we call you?", "ob.q.area": "Where in Bangkok do you live near?", "ob.q.birth": "What year were you born?", "ob.q.gender": "How do you describe yourself?", "ob.q.open": "Who are you open to meeting?",
+
  "plans.quiet": "The water is calm.", "plans.go": "Meet today's people",
 
  "ob.consent.tap": "Three things to know. Tap to read.", "ob.c1h": "Your pins and your hooks are private", "ob.c1b": "Your pins, free times and who you hook pinkies with stay private. Others only ever see your name, age, rough area and a few lines you wrote.", "ob.c2h": "People are never on the map", "ob.c2b": "Only public places appear. Nobody can see where you are, and your location is never sent.", "ob.c3h": "Gender and who you are open to", "ob.c3b": "These are sensitive. Koi uses them only to check a match silently, never to show or rank anyone, and you can delete them any time.",
@@ -71,6 +73,8 @@ const en: Dict = {
 };
 
 const th: Dict = {
+ "ob.q.name": "ให้เรียกคุณว่าอะไรดี", "ob.q.area": "คุณอยู่ใกล้ย่านไหนในกรุงเทพฯ", "ob.q.birth": "คุณเกิดปีไหน", "ob.q.gender": "คุณอธิบายตัวเองว่าอย่างไร", "ob.q.open": "คุณเปิดใจให้ใครบ้าง",
+
  "plans.quiet": "ผิวน้ำยังนิ่งอยู่", "plans.go": "ไปทำความรู้จักคนวันนี้",
 
  "ob.consent.tap": "สามเรื่องที่ควรรู้ แตะเพื่ออ่าน", "ob.c1h": "หมุดและการเกี่ยวก้อยของคุณเป็นส่วนตัว", "ob.c1b": "หมุด เวลาว่าง และคนที่คุณเกี่ยวก้อยด้วยเป็นส่วนตัว คนอื่นเห็นแค่ชื่อ อายุ ย่านโดยประมาณ และประโยคไม่กี่บรรทัดที่คุณเขียน", "ob.c2h": "ไม่มีคนบนแผนที่", "ob.c2b": "มีแค่สถานที่สาธารณะ ไม่มีใครเห็นว่าคุณอยู่ที่ไหน และตำแหน่งของคุณไม่ถูกส่งออกไป", "ob.c3h": "เพศและคนที่คุณเปิดใจให้", "ob.c3b": "ข้อมูลนี้ละเอียดอ่อน Koi ใช้เพื่อตรวจการจับคู่แบบเงียบ ๆ เท่านั้น ไม่เคยใช้แสดงหรือจัดอันดับใคร และคุณลบได้ทุกเมื่อ",
