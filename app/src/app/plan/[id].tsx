@@ -17,12 +17,13 @@ import { ArrowLeftIcon, CheckIcon } from "@/components/icons";
 
 export default function PlanSpace() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { s, t, now, confirm, place, send, more, friends, kindly, block, report, answer } = useKoi();
+  const { s, t, now, confirm, place, send, more, friends, kindly, block, report, answer, safe } = useKoi();
   const c = useColors();
   const router = useRouter();
   const [text, setText] = useState("");
   const [note, setNote] = useState("");
-  const [menu, setMenu] = useState<null | "open" | "kindly" | "block">(null);
+  const [menu, setMenu] = useState<null | "open" | "kindly" | "block" | "report" | "help">(null);
+  const [unsafe, setUnsafe] = useState(false);
   const [ideaN, setIdeaN] = useState(0);
   const [tips, setTips] = useState(false);
   const pk = s.pinkies.find((p) => p.id === id);
@@ -51,7 +52,7 @@ export default function PlanSpace() {
   const submit = () => {
     const r = send(pk.id, text);
     if (r.ok) { setText(""); setNote(""); return; }
-    setNote(t(r.reason === "limit" ? "chat.limit" : r.reason === "link" ? "chat.nudge.link" : r.reason === "contact" ? "chat.nudge.contact" : r.reason === "money" ? "chat.nudge.money" : "chat.long"));
+    setNote(t(r.reason === "thread_cap" ? "chat.thread_cap" : r.reason === "day_cap" ? "chat.day_cap" : r.reason === "limit" ? "chat.limit" : r.reason === "link" ? "chat.nudge.link" : r.reason === "contact" ? "chat.nudge.contact" : r.reason === "money" ? "chat.nudge.money" : "chat.long"));
   };
   const ans = (a: CloseAnswer) => answer(pk.id, a);
   const f = fonts[s.lang];
@@ -125,8 +126,19 @@ export default function PlanSpace() {
             ) : <T>{t("close.wait")}</T>}
           </>)}
 
+          {pk.startsAt && pk.startsAt < now() && !s.homeSafe[pk.id] && (
+            <View style={{ gap: 2 }}>
+              <T v="title">{t("home.q")}</T>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 22 }}>
+                <LinkText label={t("home.safe")} onPress={() => safe(pk.id, "safe")} />
+                <LinkText label={t("home.help")} tone="rose" onPress={() => { safe(pk.id, "help"); setMenu("help"); }} />
+              </View>
+            </View>
+          )}
+          {s.homeSafe[pk.id] === "safe" && <T v="small" style={{ color: c.leaf }}>{t("home.thanks")}</T>}
           <Rule />
           <T v="title">{t("chat.h")}</T>
+          {!both && pk.messages.length >= 30 && <T v="small" muted>{t("chat.plan")}</T>}
           {pk.messages.length === 0 && (<>
             <T muted>{chosen ? t("chat.hello", { place: venueName(chosen, s.lang) }) : t("chat.empty")}</T>
             {canChat && (<View style={{ gap: 2 }}>
@@ -153,7 +165,8 @@ export default function PlanSpace() {
             <View>
               <LinkText label={t("ways.friends")} onPress={() => { friends(pk.id); router.replace("/plans"); }} />
               <LinkText label={t("ways.kindly")} onPress={() => setMenu("kindly")} />
-              <LinkText label={t("ways.report")} tone="muted" onPress={() => { report(p.id); setNote(t("ways.reported")); }} />
+              <LinkText label={t("ways.report")} tone="muted" onPress={() => setMenu("report")} />
+              <LinkText label={t("safe.h")} tone="muted" onPress={() => setMenu("help")} />
               <LinkText label={t("ways.block")} tone="muted" onPress={() => setMenu("block")} />
             </View>
           )}
@@ -161,6 +174,25 @@ export default function PlanSpace() {
             <View>
               <T v="small" muted>{t("ways.pick")}</T>
               {(Object.keys(END_KINDLY) as (keyof typeof END_KINDLY)[]).map((k) => <LinkText key={k} label={t(`end.${k}`)} onPress={() => { kindly(pk.id); router.replace("/plans"); }} />)}
+            </View>
+          )}
+          {menu === "report" && (
+            <View>
+              <T v="title">{t("report.h")}</T>
+              <T v="small" muted>{t("report.why")}</T>
+              {["harassment", "inappropriate_romantic", "misrepresented", "impersonation", "spam_scam", "discrimination", "outing", "other"].map((k) => (
+                <LinkText key={k} label={t(`report.${k}`)} tone="muted" onPress={() => { report(p.id, k, unsafe); setUnsafe(false); setMenu("open"); setNote(t("report.sent")); }} />
+              ))}
+              <Pressable accessibilityRole="switch" accessibilityState={{ checked: unsafe }} onPress={() => setUnsafe((x) => !x)} style={{ minHeight: 48, justifyContent: "center" }}><T style={{ color: unsafe ? c.rose : c.body, textDecorationLine: "underline" }}>{t("report.unsafe")}{unsafe ? "  ✓" : ""}</T></Pressable>
+            </View>
+          )}
+          {menu === "help" && (
+            <View style={{ gap: 2 }}>
+              <T v="title">{t("safe.h")}</T>
+              {[["191", "safe.police"], ["1669", "safe.medical"], ["1155", "safe.tourist"], ["1323", "safe.mind"], ["1300", "safe.social"]].map(([n, k]) => (
+                <T key={n}><T style={{ fontFamily: f.semi }}>{n}</T>  {t(k)}</T>
+              ))}
+              <T v="small" muted>{t("safe.verify")}</T>
             </View>
           )}
           {menu === "block" && (<View><T>{t("ways.blockConfirm", { name })}</T><LinkText label={t("ways.block")} tone="rose" onPress={() => { block(pk.id); router.replace("/plans"); }} /><LinkText label={t("common.cancel")} tone="muted" onPress={() => setMenu("open")} /></View>)}

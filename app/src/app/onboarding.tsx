@@ -66,7 +66,7 @@ export default function Onboarding() {
     );
   }
   if (step === 2) {
-    const total = 5;
+    const total = 8;
     const next = () => {
       const y = Number(birth);
       if (sub === 0 && !s.name.trim()) return setErr(t("ob.name"));
@@ -80,7 +80,7 @@ export default function Onboarding() {
       if (sub < total - 1) return setSub(sub + 1);
       profileNext();
     };
-    const q = [t("ob.q.name"), t("ob.q.area"), t("ob.q.birth"), t("ob.q.gender"), t("ob.q.open")][sub];
+    const q = [t("ob.q.name"), t("ob.q.area"), t("ob.q.birth"), t("ob.q.gender"), t("ob.q.open"), t("ob.q.goal"), t("ob.q.kids"), t("ob.q.pace")][sub];
     return (
       <View style={{ flex: 1, backgroundColor: c.bg }}>
         <Pond seed={`ask${sub}`} h={380} />
@@ -101,6 +101,9 @@ export default function Onboarding() {
               {GENDERS.map((g) => <Chip key={g} label={t(`open.${g}`)} on={s.openTo !== "everyone" && s.openTo.includes(g)} onPress={() => toggleOpen(g)} />)}
             </View>
           )}
+          {sub === 5 && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{["long_term", "marriage", "see", "companion"].map((k) => <Chip key={k} label={t(`goal.${k}`)} on={s.goal === k} onPress={() => set({ goal: k })} />)}</View>}
+          {sub === 6 && (<><View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{(["want", "have_more", "have_done", "no", "open"] as const).map((k) => <Chip key={k} label={t(`kids.${k}`)} on={s.kids === k} onPress={() => set({ kids: k })} />)}</View><T v="small" muted>{t("kids.note")}</T></>)}
+          {sub === 7 && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{["group_first", "steady", "soon"].map((k) => <Chip key={k} label={t(`pace.${k}`)} on={s.pace === k} onPress={() => set({ pace: k })} />)}</View>}
           {err ? <T v="small" style={{ color: c.rose }} accessibilityRole="text">{err}</T> : null}
           <View style={{ height: 8 }} />
           <Btn variant="ink" label={t("common.next")} onPress={next} />

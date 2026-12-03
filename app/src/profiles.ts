@@ -139,3 +139,6 @@ export function sectionsFor(p: SamplePerson, lang: Lang): { title: L; rows: { k:
       { k: lang === "th" ? "จ่ายบิล" : "The bill", v: t(pick(r, BILL)) }, { k: lang === "th" ? "เวลานัด" : "Punctuality", v: t(pick(r, PUNCTUAL)) }, { k: lang === "th" ? "เดินทาง" : "Getting around", v: shuffle(r, TRAVEL).slice(0, 2).map(t).join(", ") }, ...(hint("x") ? [] : []) ] },
   ];
 }
+
+/** Sample people's answers about kids. Used only by the silent unlock check, never shown. */
+export const KIDS: Record<string, "want" | "have_more" | "have_done" | "no" | "open"> = { mint: "want", nok: "open", beam: "open", pim: "no", ton: "want", fah: "open", ploy: "no", arm: "have_done" };

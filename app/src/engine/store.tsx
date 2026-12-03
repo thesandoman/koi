@@ -21,7 +21,7 @@ export type Api = {
   hook: (personId: string) => void; stepBack: (personId: string) => void;
   confirm: (id: string) => void; place: (id: string, key: string) => void; hour: (key: string) => void;
   send: (id: string, body: string) => L.SendResult extends infer R ? Exclude<R, { ok: true }> | { ok: true } : never;
-  more: (id: string) => void; friends: (id: string) => void; kindly: (id: string) => void; block: (id: string) => void; report: (personId: string) => void;
+  more: (id: string) => void; friends: (id: string) => void; kindly: (id: string) => void; block: (id: string) => void; report: (personId: string, reason?: string, critical?: boolean) => void; pause: (on: boolean) => void; safe: (id: string, a: "safe" | "help") => void;
   answer: (id: string, a: CloseAnswer) => void; dismiss: (id: string) => void;
   dating: (on: boolean) => void; skipDay: () => void; reset: () => void;
   setGender: (g: Gender) => void;
@@ -75,7 +75,9 @@ export function KoiProvider({ children }: { children: ReactNode }) {
     friends: (id) => fn((st) => L.endPinky(st, id, true)),
     kindly: (id) => fn((st) => L.endKindly(st, id, "thanks")),
     block: (id) => fn((st) => L.blockPerson(st, id)),
-    report: (personId) => fn((st) => ({ ...st, reported: st.reported.includes(personId) ? st.reported : [...st.reported, personId] })),
+    report: (personId, reason = "other", critical = false) => fn((st) => ({ ...st, reported: st.reported.includes(personId) ? st.reported : [...st.reported, personId], reports: [...st.reports, { personId, reason, critical }] })),
+    pause: (on) => dispatch({ type: "set", patch: { paused: on } }),
+    safe: (id, a) => fn((st) => ({ ...st, homeSafe: { ...st.homeSafe, [id]: a } })),
     answer: (id, a) => fn((st) => L.answerClose(st, id, a)),
     dismiss: (id) => fn((st) => L.dismissClosed(st, id)),
     dating: (on) => fn((st) => L.setDatingOn(st, on)),

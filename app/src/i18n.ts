@@ -3,6 +3,19 @@ export type Lang = "en" | "th";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+ "quiz.take": "Take the Bangkok Type quiz", "quiz.retake": "Retake the quiz", "quiz.sub": "Ten moments, tap what's most you. Just for fun: it never ranks or hides anyone.", "quiz.tap": "Tap what's most you", "quiz.none": "None of these are me", "quiz.how": "How you seem to enjoy Bangkok right now", "quiz.start": "A starting point, not a label. People change; retake it any time.", "quiz.rough": "A rough start: answer all ten for a steadier read.", "quiz.close": "Close to:", "quiz.save": "Save to my profile",
+
+ "me.restNote": "Resting: new people can't find you. Your plans and chats stay.", "intros.paused": "Your koi is resting. Wake it up in Me to meet people again.",
+ "priv.h": "Your data", "priv.export": "Download my data", "priv.off": "Turn dating off", "priv.offBody": "This ends every plan and chat and withdraws every hook. It can't be undone.", "priv.offGo": "Turn off and end everything", "priv.on": "Turn dating back on",
+ "ob.q.goal": "What are you hoping for?", "ob.q.kids": "How do you feel about kids?", "ob.q.pace": "How fast do you like to go?",
+ "goal.long_term": "A long-term partner", "goal.marriage": "A life partner, marriage minded", "goal.see": "Open, seeing where it goes", "goal.companion": "Companionship first",
+ "kids.want": "I'd like kids someday", "kids.have_more": "Have kids, open to more", "kids.have_done": "Have kids, not planning more", "kids.no": "Don't want kids", "kids.open": "Not sure yet", "kids.note": "Private. Used only to check a match silently, never shown.",
+ "pace.group_first": "Meet in a group a few times first", "pace.steady": "Steady, one step at a time", "pace.soon": "Happy to meet one to one soon",
+ "chat.thread_cap": "That's enough for this chat today. Pick it up tomorrow.", "chat.day_cap": "You've hit today's message limit. Time for a screen break.", "chat.plan": "You've been chatting a while. Plan a date?",
+ "report.h": "Report", "report.why": "What happened?", "report.unsafe": "I feel unsafe", "report.sent": "Report received. Our team will look at it.", "report.harassment": "Harassment", "report.inappropriate_romantic": "Inappropriate romantic messages", "report.misrepresented": "Misrepresented themselves", "report.impersonation": "Impersonation", "report.spam_scam": "Spam or scam", "report.unsafe_r": "Unsafe", "report.discrimination": "Discrimination", "report.outing": "Misgendering or outing", "report.other": "Something else",
+ "safe.h": "Need help now?", "safe.tourist": "Tourist police", "safe.police": "Police", "safe.medical": "Medical emergency", "safe.mind": "Mental health", "safe.social": "Social help", "safe.verify": "Check these numbers before launch.",
+ "home.q": "Home safe?", "home.safe": "Yes, home safe", "home.help": "I need help", "home.thanks": "Glad you're home.",
+
  "ob.q.name": "What should we call you?", "ob.q.area": "Where in Bangkok do you live near?", "ob.q.birth": "What year were you born?", "ob.q.gender": "How do you describe yourself?", "ob.q.open": "Who are you open to meeting?",
 
  "plans.quiet": "The water is calm.", "plans.go": "Meet today's people",
@@ -73,6 +86,19 @@ const en: Dict = {
 };
 
 const th: Dict = {
+ "quiz.take": "ทำควิซ Bangkok Type", "quiz.retake": "ทำควิซอีกครั้ง", "quiz.sub": "สิบสถานการณ์ แตะข้อที่เป็นตัวคุณที่สุด เพื่อความสนุก ไม่มีการจัดอันดับหรือซ่อนใคร", "quiz.tap": "แตะข้อที่เป็นตัวคุณที่สุด", "quiz.none": "ไม่มีข้อไหนเป็นฉันเลย", "quiz.how": "ตอนนี้คุณดูจะชอบกรุงเทพฯ แบบนี้", "quiz.start": "จุดเริ่มต้น ไม่ใช่ป้ายติดตัว คนเปลี่ยนได้ ทำใหม่ได้ทุกเมื่อ", "quiz.rough": "เป็นแค่จุดเริ่มต้น ตอบครบสิบข้อเพื่อผลที่นิ่งขึ้น", "quiz.close": "ใกล้เคียงกับ:", "quiz.save": "บันทึกในโปรไฟล์ของฉัน",
+
+ "me.restNote": "กำลังพัก คนใหม่หาคุณไม่เจอ แผนและแชตยังอยู่", "intros.paused": "ปลาคาร์ฟของคุณกำลังพัก ปลุกได้ในแท็บ ฉัน เพื่อกลับมาเจอคนอีกครั้ง",
+ "priv.h": "ข้อมูลของคุณ", "priv.export": "ดาวน์โหลดข้อมูลของฉัน", "priv.off": "ปิดการเดต", "priv.offBody": "การปิดจะจบทุกแผนและทุกแชต และถอนการเกี่ยวก้อยทั้งหมด ย้อนกลับไม่ได้", "priv.offGo": "ปิดและจบทุกอย่าง", "priv.on": "เปิดการเดตอีกครั้ง",
+ "ob.q.goal": "คุณหวังอะไรจากที่นี่", "ob.q.kids": "คุณคิดอย่างไรกับการมีลูก", "ob.q.pace": "คุณชอบไปเร็วแค่ไหน",
+ "goal.long_term": "แฟนระยะยาว", "goal.marriage": "คู่ชีวิต มองไปถึงการแต่งงาน", "goal.see": "เปิดใจ ดูว่าจะไปทางไหน", "goal.companion": "อยากมีเพื่อนคู่ใจก่อน",
+ "kids.want": "อยากมีลูกสักวัน", "kids.have_more": "มีลูกแล้ว ถ้ามีเพิ่มก็ยินดี", "kids.have_done": "มีลูกแล้ว ไม่วางแผนมีเพิ่ม", "kids.no": "ไม่อยากมีลูก", "kids.open": "ยังไม่แน่ใจ", "kids.note": "เป็นส่วนตัว ใช้ตรวจการจับคู่แบบเงียบ ๆ เท่านั้น ไม่เคยแสดงให้ใครเห็น",
+ "pace.group_first": "เจอกันเป็นกลุ่มสักพักก่อน", "pace.steady": "ค่อยเป็นค่อยไป", "pace.soon": "พร้อมนัดเจอกันสองคนในเร็ว ๆ นี้",
+ "chat.thread_cap": "วันนี้คุยในห้องนี้พอแล้ว พรุ่งนี้ค่อยคุยต่อนะ", "chat.day_cap": "วันนี้ส่งข้อความครบแล้ว พักสายตาหน่อยนะ", "chat.plan": "คุยกันมาสักพักแล้ว นัดเจอกันดีไหม",
+ "report.h": "รายงาน", "report.why": "เกิดอะไรขึ้น", "report.unsafe": "ฉันรู้สึกไม่ปลอดภัย", "report.sent": "ได้รับรายงานแล้ว ทีมงานจะตรวจสอบ", "report.harassment": "การคุกคาม", "report.inappropriate_romantic": "ข้อความเชิงโรแมนติกที่ไม่เหมาะสม", "report.misrepresented": "แนะนำตัวไม่ตรงความจริง", "report.impersonation": "แอบอ้างเป็นคนอื่น", "report.spam_scam": "สแปมหรือหลอกลวง", "report.unsafe_r": "ไม่ปลอดภัย", "report.discrimination": "การเลือกปฏิบัติ", "report.outing": "เรียกเพศผิดหรือเปิดเผยตัวตน", "report.other": "เรื่องอื่น ๆ",
+ "safe.h": "ต้องการความช่วยเหลือตอนนี้", "safe.tourist": "ตำรวจท่องเที่ยว", "safe.police": "ตำรวจ", "safe.medical": "เหตุฉุกเฉินทางการแพทย์", "safe.mind": "สุขภาพจิต", "safe.social": "สายด่วนสังคม", "safe.verify": "ตรวจสอบเบอร์เหล่านี้ก่อนเปิดตัว",
+ "home.q": "ถึงบ้านปลอดภัยไหม", "home.safe": "ถึงบ้านปลอดภัย", "home.help": "ฉันต้องการความช่วยเหลือ", "home.thanks": "ดีใจที่คุณถึงบ้าน",
+
  "ob.q.name": "ให้เรียกคุณว่าอะไรดี", "ob.q.area": "คุณอยู่ใกล้ย่านไหนในกรุงเทพฯ", "ob.q.birth": "คุณเกิดปีไหน", "ob.q.gender": "คุณอธิบายตัวเองว่าอย่างไร", "ob.q.open": "คุณเปิดใจให้ใครบ้าง",
 
  "plans.quiet": "ผิวน้ำยังนิ่งอยู่", "plans.go": "ไปทำความรู้จักคนวันนี้",

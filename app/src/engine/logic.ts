@@ -3,7 +3,8 @@ import {
   canTap, chatAllowed, closeAskAt, closeDeadline, closeOutcome, END_KINDLY, endedKey, nextSharedSlot, PLACE_SETTINGS,
   sharedPlaceOk, unlockProposal, unlocked, type CloseAnswer, type Person,
 } from "@/rules/pinky-core";
-import { scanMessage, staleClosed, unlockOk, type Scan } from "@/rules/koi-rules";
+import { CHATS_PER_DAY, THREAD_PER_DAY, kidsClash, scanMessage, staleClosed, unlockOk, type Kids, type Scan } from "@/rules/koi-rules";
+import { KIDS } from "@/profiles";
 import { FEATURED, personById, PEOPLE, REPLIES, registerPlace, toSlots, venueByKey, type Gender, type Place, type SamplePerson } from "@/data";
 import type { Lang } from "@/i18n";
 
@@ -18,7 +19,9 @@ export type State = {
   name: string; area: string; birthYear: number | null; gender: Gender | null; openTo: Gender[] | "everyone";
   /** Three lines in the user's own words, shown on their profile. */
   prompts: [string, string, string]; qs: [string, string, string]; koiTone: number; btCode: string; showType: boolean;
-  datingOn: boolean; pins: string[]; hours: string[]; offset: number;
+  datingOn: boolean; /** Resting: hidden from new introductions, but existing plans and chats stay. */ paused: boolean;
+  goal: string; kids: Kids; pace: string; firstDate: string[]; homeSafe: Record<string, "safe" | "help">; reports: { personId: string; reason: string; critical: boolean }[];
+  pins: string[]; hours: string[]; offset: number;
   /** Places the user chose from the map that are not Koi picks, so pins, plans and chats can find them by key. */
   places: Record<string, Place>;
   /** Private Elo ratings from duels; never shown to or compared with anyone. */
@@ -31,7 +34,7 @@ export type State = {
 };
 export const initialState = (): State => ({
   loaded: false, lang: "en", consent: false, onboarded: false, name: "", area: "ari", birthYear: null, gender: null, openTo: "everyone",
-  prompts: ["", "", ""], qs: ["sunday", "looking", "ask"], koiTone: 0, btCode: "", showType: false, datingOn: true, pins: [], hours: [], offset: 0, places: {}, ratings: {}, plays: {}, duels: 0, been: {}, taps: {}, ended: [], blocked: [], reported: [], pinkies: [], toast: null,
+  prompts: ["", "", ""], qs: ["sunday", "looking", "ask"], koiTone: 0, btCode: "", showType: false, datingOn: true, paused: false, goal: "see", kids: "open", pace: "steady", firstDate: [], homeSafe: {}, reports: [], pins: [], hours: [], offset: 0, places: {}, ratings: {}, plays: {}, duels: 0, been: {}, taps: {}, ended: [], blocked: [], reported: [], pinkies: [], toast: null,
 });
 
 export const myAge = (s: State, now: number) => (s.birthYear ? new Date(now).getUTCFullYear() - s.birthYear : 30);
@@ -52,7 +55,7 @@ export function rowFor(s: State, personId: string): "none" | "mine" | "mutual" {
 
 /** Today's cards: only the viewer's own filters hide cards on their side; nothing about the other person's taps, pins or hours is used. */
 export function visibleIntros(s: State, now: number): SamplePerson[] {
-  if (!s.datingOn) return [];
+  if (!s.datingOn || s.paused) return [];
   const open = s.openTo === "everyone" ? null : s.openTo;
   const range = ageRange(s, now);
   return PEOPLE.filter((p) => !s.ended.includes(p.id) && !s.blocked.includes(p.id) && (!open || open.includes(p.gender)) && p.age >= range.min && p.age <= range.max);
@@ -60,7 +63,7 @@ export function visibleIntros(s: State, now: number): SamplePerson[] {
 
 export function applyTap(s: State, personId: string, now: number): State {
   const them = personById.get(personId);
-  if (!them || !s.datingOn || s.taps[personId] || s.ended.includes(personId) || s.blocked.includes(personId)) return s;
+  if (!them || !s.datingOn || s.paused || s.taps[personId] || s.ended.includes(personId) || s.blocked.includes(personId)) return s;
   const open = s.pinkies.filter((p) => p.status === "active").length;
   const outstanding = Object.keys(s.taps).filter((id) => !pinkyFor(s, id)).length;
   if (!canTap({ pinkies: open, outstandingTaps: outstanding })) return toast(s, "intros.cap");
@@ -68,6 +71,7 @@ export function applyTap(s: State, personId: string, now: number): State {
   const ok =
     them.willHookBack &&
     unlocked({ taps: [true, true], people: [meAsPerson(s), themAsPerson(them)], blocked: false, contextOk: true, sameWorld: true }) &&
+    !kidsClash(s.kids, KIDS[them.id] ?? "open") &&
     unlockOk({ age: myAge(s, now), ageMin: r.min, ageMax: r.max }, { age: them.age, ageMin: them.ageMin, ageMax: them.ageMax }) &&
     sharedPlaceOk(s.pins, them.pins);
   // The visible result is identical either way: the tap is recorded and nothing else changes on screen.
@@ -149,7 +153,7 @@ export function toggleHour(s: State, key: string, now: number): State {
   return next;
 }
 
-export type SendResult = { ok: true; state: State } | { ok: false; reason: "limit" | Exclude<Scan, "ok"> };
+export type SendResult = { ok: true; state: State } | { ok: false; reason: "limit" | "thread_cap" | "day_cap" | Exclude<Scan, "ok"> };
 export function sendMessage(s: State, id: string, body: string, now: number): SendResult {
   const pk = s.pinkies.find((p) => p.id === id);
   const text = body.trim();
@@ -159,6 +163,10 @@ export function sendMessage(s: State, id: string, body: string, now: number): Se
   if (!chatAllowed({ planHasPlaceAndTime: hasPlan, mySentBeforePlan: mine, extraGranted: pk.moreGranted })) return { ok: false, reason: "limit" };
   const scan = scanMessage(text, pk.confMe && pk.confThem);
   if (scan !== "ok") return { ok: false, reason: scan };
+  const day = Math.floor((now + 7 * 3600_000) / 86400_000);
+  const today = (p: Pinky) => p.messages.filter((m) => m.from === "me" && Math.floor((m.at + 7 * 3600_000) / 86400_000) === day).length;
+  if (today(pk) >= THREAD_PER_DAY) return { ok: false, reason: "thread_cap" };
+  if (s.pinkies.reduce((n, p) => n + today(p), 0) >= CHATS_PER_DAY) return { ok: false, reason: "day_cap" };
   return { ok: true, state: patch(s, id, (p) => ({ ...p, messages: [...p.messages, { id: uid("m", now), from: "me", body: text, at: now }] })) };
 }
 export const moreQuestions = (s: State, id: string): State => patch(s, id, (p) => (p.moreGranted ? p : { ...p, moreGranted: true }));

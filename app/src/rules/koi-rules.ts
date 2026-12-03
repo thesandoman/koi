@@ -3,6 +3,17 @@ import type { Venue } from "./pinky-core";
 
 export const MESSAGE_MAX = 500;
 export const STALE_DAYS = 5;
+/** Chat guards: per chat per day, across all chats per day, and when to nudge towards a plan. */
+export const THREAD_PER_DAY = 40;
+export const CHATS_PER_DAY = 120;
+export const NUDGE_AFTER = 30;
+export type Kids = "want" | "have_more" | "have_done" | "no" | "open";
+/** A kids clash is a yes (want, have more) against a no (no, have done). Checked silently at unlock; never shown. */
+export const kidsClash = (a: Kids, b: Kids): boolean => {
+  const yes = (k: Kids) => k === "want" || k === "have_more";
+  const no = (k: Kids) => k === "no" || k === "have_done";
+  return (yes(a) && no(b)) || (no(a) && yes(b));
+};
 export const PLAN_HORIZON_DAYS = 30;
 
 export const assertAdult = (birthYear: number, now: Date): boolean => now.getUTCFullYear() - birthYear >= 18;
@@ -20,7 +31,7 @@ export type Scan = "ok" | "link" | "contact" | "money" | "too_long";
 export function scanMessage(body: string, planBothConfirmed: boolean): Scan {
   if (body.length > MESSAGE_MAX) return "too_long";
   if (/(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|co|me|io|th)\b)/i.test(body)) return "link";
-  if (/(baht|บาท|transfer|โอน|crypto|usdt|gift ?card|\b\d{3,}\s?(thb|฿))/i.test(body)) return "money";
+  if (/(\bbaht\b|บาท|โอนเงิน|\btransfer (me |us |the )?(money|cash|funds|\d)|\b(send|lend|loan) (me )?(some )?(money|cash)|promptpay|พร้อมเพย์|bank account|เลขบัญชี|crypto|usdt|gift ?card|\b\d{3,}\s?(thb|฿))/i.test(body)) return "money";
   const contact = /(\+?\d[\d\s-]{7,}\d)|\b(line|whatsapp|telegram|instagram|ig|ไลน์)\s*(id)?\s*[:@]\s*\S+/i.test(body);
   return contact && !planBothConfirmed ? "contact" : "ok";
 }

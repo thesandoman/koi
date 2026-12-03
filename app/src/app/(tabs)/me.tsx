@@ -23,12 +23,13 @@ const AXES: { en: [string, string]; th: [string, string]; l: [string, string] }[
 
 /** Your story, not your stats: a name, a koi you can colour, three lines in your own words, the places you'd take someone, and when you wander. */
 export default function Me() {
-  const { s, t, set, hour, dating, skipDay, reset } = useKoi();
+  const { s, t, set, hour, dating, pause, skipDay, reset } = useKoi();
   const c = useColors();
   const router = useRouter();
   const f = fonts[s.lang];
   const [confirm, setConfirm] = useState(false);
   const [pondW, setPondW] = useState(300);
+  const [offAsk, setOffAsk] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [why, setWhy] = useState("");
   const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
@@ -44,12 +45,13 @@ export default function Me() {
         <T v="display" style={{ fontSize: 56, lineHeight: 58, marginTop: 4 }} accessibilityRole="header">{s.name || t("me.noName")}</T>
         <T muted style={{ marginTop: 6 }}>{t("me.around", { area: areaName(s.area, s.lang) })}</T>
         <View onLayout={(e) => setPondW(e.nativeEvent.layout.width)} style={{ marginTop: 28, alignItems: "flex-start" }}>
-          <Pressable accessibilityRole="switch" accessibilityState={{ checked: s.datingOn }} accessibilityLabel={s.datingOn ? t("me.swimming") : t("me.resting")} accessibilityHint={t("me.koiHint")} onPress={() => { dating(!s.datingOn); hap("light"); }}>
-            <KoiFish tone={s.koiTone} awake={s.datingOn} range={pondW} />
+          <Pressable accessibilityRole="switch" accessibilityState={{ checked: !s.paused }} accessibilityLabel={!s.paused ? t("me.swimming") : t("me.resting")} accessibilityHint={t("me.koiHint")} onPress={() => { pause(!s.paused); hap("light"); }}>
+            <KoiFish tone={s.koiTone} awake={!s.paused} range={pondW} />
           </Pressable>
-          <T style={{ marginTop: 4 }}>{s.datingOn ? t("me.swimming") : t("me.resting")}</T>
+          <T style={{ marginTop: 4 }}>{!s.paused ? t("me.swimming") : t("me.resting")}</T>
+          {s.paused && <T v="small" muted>{t("me.restNote")}</T>}
           <View style={{ flexDirection: "row", columnGap: 22 }}>
-            <LinkText label={s.datingOn ? t("me.letRest") : t("me.wake")} tone="muted" onPress={() => dating(!s.datingOn)} />
+            <LinkText label={!s.paused ? t("me.letRest") : t("me.wake")} tone="muted" onPress={() => pause(!s.paused)} />
             <LinkText label={t("me.colour")} tone="muted" onPress={() => set({ koiTone: (s.koiTone + 1) % 4 })} />
           </View>
         </View>
@@ -73,19 +75,8 @@ export default function Me() {
 
         <Rule />
         <T v="title" accessibilityRole="header">{t("me.type")}</T>
-        <T v="small" muted>{t("me.typeSub")}</T>
-        {AXES.map((ax, i) => (
-          <View key={i} style={{ flexDirection: "row", columnGap: 26, alignItems: "center" }}>
-            {[0, 1].map((k) => {
-              const on = s.btCode[i] === ax.l[k];
-              return (
-                <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { hap("light"); const arr = (s.btCode.padEnd(4, "-")).split(""); arr[i] = ax.l[k]; set({ btCode: arr.join("") }); }} style={{ minHeight: 48, justifyContent: "center" }}>
-                  <T style={{ fontFamily: on ? f.semi : f.body, color: on ? c.leaf : c.body, textDecorationLine: on ? "underline" : "none" }}>{(s.lang === "th" ? ax.th : ax.en)[k]}</T>
-                </Pressable>
-              );
-            })}
-          </View>
-        ))}
+        <T v="small" muted>{t("quiz.sub")}</T>
+        <LinkText label={s.btCode ? t("quiz.retake") : t("quiz.take")} tone="rose" onPress={() => router.push("/quiz" as never)} />
         {BTYPES[s.btCode] && (
           <View style={{ gap: 2 }}>
             <T v="display" style={{ fontSize: 30, lineHeight: 34 }}>{s.lang === "th" ? BTYPES[s.btCode].nameTh : BTYPES[s.btCode].nameEn}</T>
@@ -120,6 +111,20 @@ export default function Me() {
             <LinkText label={t("common.cancel")} tone="muted" onPress={() => setConfirm(false)} />
           </>
         ) : <LinkText label={t("me.reset")} tone="muted" onPress={() => setConfirm(true)} />}
+        <Rule />
+        <T v="title">{t("priv.h")}</T>
+        <LinkText label={t("priv.export")} tone="muted" onPress={() => {
+          const data = JSON.stringify({ profile: { name: s.name, area: s.area, birthYear: s.birthYear, gender: s.gender, openTo: s.openTo, prompts: s.prompts, bangkokType: s.btCode || null, goal: s.goal, kids: s.kids, pace: s.pace }, pins: s.pins, hours: s.hours, places: s.places, been: s.been, plans: s.pinkies.map((p) => ({ id: p.id, venue: p.venueKey, startsAt: p.startsAt, messages: p.messages.length })), reports: s.reports }, null, 2);
+          if (typeof document !== "undefined") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type: "application/json" })); a.download = "koi-my-data.json"; a.click(); }
+        }} />
+        {!offAsk ? <LinkText label={t("priv.off")} tone="muted" onPress={() => setOffAsk(true)} /> : (
+          <View style={{ gap: 2 }}>
+            <T>{t("priv.offBody")}</T>
+            <LinkText label={t("priv.offGo")} tone="rose" onPress={() => { dating(false); setOffAsk(false); }} />
+            <LinkText label={t("common.cancel")} tone="muted" onPress={() => setOffAsk(false)} />
+          </View>
+        )}
+        {!s.datingOn && <LinkText label={t("priv.on")} onPress={() => dating(true)} />}
         {!leaving ? <LinkText label={t("leave.h")} tone="muted" onPress={() => setLeaving(true)} /> : (
           <View style={{ gap: 2 }}>
             <T v="title">{t("leave.h")}</T>

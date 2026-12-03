@@ -106,17 +106,17 @@ export default function Intros() {
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: c.bg }}>
       <View style={{ paddingHorizontal: 28, paddingTop: 12 }}>
-        <T v="small" muted>{!s.datingOn ? t("intros.off") : people.length ? t("intros.counter", { n: idx + 1, total: people.length }) : t("intros.empty")}</T>
+        <T v="small" muted>{!s.datingOn ? t("intros.off") : s.paused ? t("intros.paused") : people.length ? t("intros.counter", { n: idx + 1, total: people.length }) : t("intros.empty")}</T>
         <T v="label" muted>{t("intros.sample")}</T>
       </View>
       <View style={{ flex: 1 }} onLayout={(e) => { setW(e.nativeEvent.layout.width); setH(e.nativeEvent.layout.height); }}>
-        {s.datingOn && people.length > 0 && (
+        {s.datingOn && !s.paused && people.length > 0 && (
           <ScrollView ref={pager} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={(e) => setI(Math.round(e.nativeEvent.contentOffset.x / w))} scrollEventThrottle={32}>
             {people.map((p, n) => <View key={p.id} style={{ width: w, height: h }}><Person p={p} active={n === idx} h={h} /></View>)}
           </ScrollView>
         )}
       </View>
-      {s.datingOn && people.length > 1 && (
+      {s.datingOn && !s.paused && people.length > 1 && (
         <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", paddingBottom: 6 }}>
           {people.map((p, n) => (
             <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={personName(p, s.lang)} accessibilityState={{ selected: n === idx }} onPress={() => go(n)} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>

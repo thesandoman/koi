@@ -53,6 +53,7 @@ test("the whole flow works: onboarding, private hook, unlock, plan, chat nudge, 
   await page.getByRole("button", { name: "Woman", exact: true }).click();
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Next" }).click(); // open to everyone
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Next" }).click(); // goal, kids and pace keep their defaults
   for (const place of ["Lumphini Park", "Or Tor Kor Market", "Yaowarat street food"]) await page.getByRole("button", { name: `Pin ${place}` }).click();
   await page.getByRole("button", { name: "Next" }).click();
   for (const slot of ["Sat Evening", "Sat Afternoon", "Sun Morning"]) await page.getByRole("button", { name: slot }).click();
