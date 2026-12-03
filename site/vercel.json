@@ -73,5 +73,11 @@
       "source": "/app/:path((?!_expo/|assets/).*)",
       "destination": "/app/"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/v1/cron/retention",
+      "schedule": "0 20 * * *"
+    }
   ]
 }

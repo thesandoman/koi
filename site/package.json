@@ -6,7 +6,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "test:api": "node --test server/test/api.test.mjs",
+    "gen:rules": "node scripts/gen-rules.mjs"
   },
   "engines": {
     "node": ">=20"

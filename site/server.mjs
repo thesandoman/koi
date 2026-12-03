@@ -7,6 +7,7 @@ import { gzipSync } from "node:zlib";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import waitlist from "./api/waitlist.js";
+import { handleApi } from "./server/db.js";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "dist");
 const port = Number(process.env.PORT) || 3000;
@@ -68,6 +69,7 @@ const server = createServer(async (req, res) => {
   try {
     if (url.pathname === "/healthz") { res.setHeader("content-type", "text/plain"); return res.end("ok"); }
     if (url.pathname === "/api/waitlist") return await api(req, res);
+    if (url.pathname.startsWith("/api/v1/")) return await handleApi(req, res);
     if (req.method !== "GET" && req.method !== "HEAD") { res.statusCode = 405; return res.end(); }
     const safe = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, "");
     let file = join(root, safe);
