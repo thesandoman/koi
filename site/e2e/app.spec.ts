@@ -98,6 +98,7 @@ test.describe("Places: the real Bangkok map", () => {
     await expect(page.locator("canvas.maplibregl-canvas")).toBeVisible({ timeout: 30_000 });
     await expect.poll(() => tiles.filter((s) => s === 200).length, { timeout: 30_000 }).toBeGreaterThan(0);
     // A Koi pick is a button on the map. Tapping it opens the place sheet; the pin is private and can be undone.
+    await page.evaluate(() => (window as any).__koiMap.jumpTo({ center: [100.5418, 13.7314], zoom: 14 }));
     await page.getByRole("button", { name: "Lumphini Park" }).first().click();
     await expect(page.getByRole("button", { name: "Pin this place" })).toBeVisible();
     await page.getByRole("button", { name: "Pin this place" }).click();
@@ -109,7 +110,7 @@ test.describe("Places: the real Bangkok map", () => {
   test("falls back to the offline schematic when map tiles can't load", async ({ page }) => {
     await page.route("**/tiles.openfreemap.org/**", (r) => r.abort());
     await page.goto("/app/places");
-    await expect(page.getByText("Example places for this prototype.", { exact: false })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("button", { name: "Pin Lumphini Park" }).first()).toBeVisible({ timeout: 30_000 });
   });
 
   test("duels turn answers into a private shortlist", async ({ page }) => {
@@ -123,6 +124,6 @@ test.describe("Places: the real Bangkok map", () => {
     await page.getByRole("button", { name: "Use my top places as pins" }).click();
     await page.waitForTimeout(800); // the app saves a moment after each change
     await page.goto("/app/places");
-    await expect(page.getByText(/\d of 5 pinned/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Empty slot" })).not.toHaveCount(5, { timeout: 15_000 });
   });
 });

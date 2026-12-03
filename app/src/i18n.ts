@@ -3,6 +3,9 @@ export type Lang = "en" | "th";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+ "places.searchShort": "Search",
+ "about.show": "About {name}", "about.hide": "Hide their profile", "priv.matchesOn": "People I've hooked pinkies with can see my full profile", "priv.matchesOff": "Only my name, age and area show to people I've hooked pinkies with", "priv.matchesNote": "Only people you both hooked pinkies with. Nobody else ever sees it.",
+
  "ideas.hide": "Hide ideas",
  "quiz.take": "Take the Bangkok Type quiz", "quiz.retake": "Retake the quiz", "quiz.sub": "Ten moments, tap what's most you. Just for fun: it never ranks or hides anyone.", "quiz.tap": "Tap what's most you", "quiz.none": "None of these are me", "quiz.how": "How you seem to enjoy Bangkok right now", "quiz.start": "A starting point, not a label. People change; retake it any time.", "quiz.rough": "A rough start: answer all ten for a steadier read.", "quiz.close": "Close to:", "quiz.save": "Save to my profile",
 
@@ -87,6 +90,9 @@ const en: Dict = {
 };
 
 const th: Dict = {
+ "places.searchShort": "ค้นหา",
+ "about.show": "เกี่ยวกับ{name}", "about.hide": "ซ่อนโปรไฟล์ของเขา", "priv.matchesOn": "คนที่เกี่ยวก้อยกับฉันดูโปรไฟล์เต็มของฉันได้", "priv.matchesOff": "คนที่เกี่ยวก้อยกับฉันเห็นแค่ชื่อ อายุ และย่าน", "priv.matchesNote": "เฉพาะคนที่เกี่ยวก้อยกันทั้งคู่ คนอื่นไม่เห็นเลย",
+
  "ideas.hide": "ซ่อนไอเดีย",
  "quiz.take": "ทำควิซ Bangkok Type", "quiz.retake": "ทำควิซอีกครั้ง", "quiz.sub": "สิบสถานการณ์ แตะข้อที่เป็นตัวคุณที่สุด เพื่อความสนุก ไม่มีการจัดอันดับหรือซ่อนใคร", "quiz.tap": "แตะข้อที่เป็นตัวคุณที่สุด", "quiz.none": "ไม่มีข้อไหนเป็นฉันเลย", "quiz.how": "ตอนนี้คุณดูจะชอบกรุงเทพฯ แบบนี้", "quiz.start": "จุดเริ่มต้น ไม่ใช่ป้ายติดตัว คนเปลี่ยนได้ ทำใหม่ได้ทุกเมื่อ", "quiz.rough": "เป็นแค่จุดเริ่มต้น ตอบครบสิบข้อเพื่อผลที่นิ่งขึ้น", "quiz.close": "ใกล้เคียงกับ:", "quiz.save": "บันทึกในโปรไฟล์ของฉัน",
 

@@ -113,6 +113,10 @@ export default function Me() {
         ) : <LinkText label={t("me.reset")} tone="muted" onPress={() => setConfirm(true)} />}
         <Rule />
         <T v="title">{t("priv.h")}</T>
+        <Pressable accessibilityRole="switch" accessibilityState={{ checked: s.showToMatches }} onPress={() => { hap("light"); set({ showToMatches: !s.showToMatches }); }} style={{ minHeight: 56, justifyContent: "center", gap: 2 }}>
+          <T style={{ color: s.showToMatches ? c.leaf : c.ink, textDecorationLine: "underline" }}>{s.showToMatches ? t("priv.matchesOn") : t("priv.matchesOff")}</T>
+          <T v="small" muted>{t("priv.matchesNote")}</T>
+        </Pressable>
         <LinkText label={t("priv.export")} tone="muted" onPress={() => {
           const data = JSON.stringify({ profile: { name: s.name, area: s.area, birthYear: s.birthYear, gender: s.gender, openTo: s.openTo, prompts: s.prompts, bangkokType: s.btCode || null, goal: s.goal, kids: s.kids, pace: s.pace }, pins: s.pins, hours: s.hours, places: s.places, been: s.been, plans: s.pinkies.map((p) => ({ id: p.id, venue: p.venueKey, startsAt: p.startsAt, messages: p.messages.length })), reports: s.reports }, null, 2);
           if (typeof document !== "undefined") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type: "application/json" })); a.download = "koi-my-data.json"; a.click(); }

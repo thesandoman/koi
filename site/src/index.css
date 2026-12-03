@@ -8,13 +8,13 @@
 :root {
   color-scheme: light dark;
   --bg: #FBF1F0; --bg2: #F5DFE0; --card: #FFFAF8; --ink: #2A1620; --body: #6A4753; --line: #EACDCF;
-  --rose: #C42E57; --on-rose: #FFFFFF; --leaf: #3A7A62; --leaf-soft: #E6F0E8; --on-leaf: #FFFFFF; --focus: #1B5FD1;
+  --rose: #C42E57; --on-rose: #FFFFFF; --leaf: #8F5700; --leaf-soft: #F9E8C8; --on-leaf: #FFFFFF; --focus: #1B5FD1;
   --phone-shadow: 0 12px 24px rgb(74 24 44 / .16), 0 50px 80px -24px rgb(74 24 44 / .38);
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #1F1119; --bg2: #2A1822; --card: #331E2A; --ink: #FBEDEE; --body: #CDAAB5; --line: #4B2E3B;
-    --rose: #F58AA8; --on-rose: #2A1620; --leaf: #8FD1A8; --leaf-soft: #263A30; --on-leaf: #2A1620; --focus: #8AB4FF;
+    --rose: #F58AA8; --on-rose: #2A1620; --leaf: #F2C46B; --leaf-soft: #3C2D12; --on-leaf: #2A1620; --focus: #8AB4FF;
     --phone-shadow: 0 12px 24px rgb(0 0 0 / .4), 0 50px 80px -24px rgb(0 0 0 / .7);
   }
 }

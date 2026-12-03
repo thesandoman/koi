@@ -3,7 +3,9 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, TextInput
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { IDEAS, SAFETY_TIPS, OPENERS, ideaSet, ideaWhen } from "@/ideas";
-import { dayIndex, lText } from "@/profiles";
+import { dayIndex, deckFor, facetsOf, lText, sectionsFor } from "@/profiles";
+import { PromptView } from "@/components/PromptViews";
+import { typeName } from "@/quiz";
 import { END_KINDLY, chatAllowed, type CloseAnswer } from "@/rules/pinky-core";
 import { kindFromPoi, personById, personName, registerPlace, venueByKey, venueName, VENUES } from "@/data";
 import { closeView } from "@/engine/logic";
@@ -25,6 +27,7 @@ export default function PlanSpace() {
   const [menu, setMenu] = useState<null | "open" | "kindly" | "block" | "report" | "help">(null);
   const [unsafe, setUnsafe] = useState(false);
   const [ideaN, setIdeaN] = useState(0);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [ideasOpen, setIdeasOpen] = useState(false);
   const [tips, setTips] = useState(false);
   const pk = s.pinkies.find((p) => p.id === id);
@@ -45,7 +48,7 @@ export default function PlanSpace() {
   const hasPlan = !!pk.venueKey && !!pk.startsAt;
   const both = pk.confMe && pk.confThem;
   const mine = pk.messages.filter((m) => m.from === "me").length;
-  const canChat = chatAllowed({ planHasPlaceAndTime: hasPlan, mySentBeforePlan: mine, extraGranted: pk.moreGranted });
+  const canChat = true; // no message budget before the date
   const view = closeView(pk, now());
   const late = pk.startsAt ? Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Bangkok" }).format(new Date(pk.startsAt))) >= 22 : false;
   const chosen = pk.venueKey ? venueByKey.get(pk.venueKey) : undefined;
@@ -124,6 +127,15 @@ export default function PlanSpace() {
           {tips && <View style={{ gap: 4 }}><T v="label" muted>{t("safety.h")}</T>{SAFETY_TIPS.map((x) => <T key={x.en}>{lText(x, s.lang)}</T>)}</View>}
           {hasPlan && <LinkText label={t("plan.share")} onPress={() => Share.share({ message: `${venueName(chosen!, "en")} · ${fmtTime(pk.startsAt!, "en")}` }).catch(() => {})} />}
 
+          <LinkText label={aboutOpen ? t("about.hide") : t("about.show", { name })} tone="muted" onPress={() => setAboutOpen((x) => !x)} />
+          {aboutOpen && (
+            <View style={{ gap: 16 }}>
+              {facetsOf(p).type && s.lang && <T muted>{typeName(facetsOf(p).type, s.lang)}</T>}
+              {deckFor(p, dayIndex(now())).map((a) => <PromptView key={a.p.id} a={a} />)}
+              {sectionsFor(p, s.lang).map((sec) => (<View key={sec.title.en} style={{ gap: 2 }}><T v="label" muted>{lText(sec.title, s.lang)}</T>{sec.rows.map((r) => <T key={r.k}><T muted>{r.k}  </T>{r.v}</T>)}</View>))}
+            </View>
+          )}
+
           {(view === "ask" || view === "waiting") && (<><Rule />
             {view === "ask" ? (
               <View style={{ gap: 2 }}>
@@ -160,7 +172,6 @@ export default function PlanSpace() {
               <T style={{ color: m.from === "me" ? c.bg : c.ink }}>{m.body}</T>
             </View>
           ))}
-          {!canChat && (<><T v="small" muted>{t("chat.limit")}</T>{!pk.moreGranted && <LinkText label={t("chat.more")} onPress={() => more(pk.id)} />}</>)}
           {note ? <T v="small" style={{ color: c.rose }}>{note}</T> : null}
           <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
             <TextInput value={text} onChangeText={setText} placeholder={t("chat.placeholder")} placeholderTextColor={c.body} accessibilityLabel={t("chat.placeholder")} editable={canChat}

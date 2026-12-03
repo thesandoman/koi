@@ -18,8 +18,8 @@ export type State = {
   loaded: boolean; lang: Lang; consent: boolean; onboarded: boolean;
   name: string; area: string; birthYear: number | null; gender: Gender | null; openTo: Gender[] | "everyone";
   /** Three lines in the user's own words, shown on their profile. */
-  prompts: [string, string, string]; qs: [string, string, string]; koiTone: number; btCode: string; showType: boolean;
-  datingOn: boolean; /** Resting: hidden from new introductions, but existing plans and chats stay. */ paused: boolean;
+  prompts: [string, string, string]; qs: [string, string, string]; koiTone: number; btCode: string; showType: boolean; quizTakes: number;
+  datingOn: boolean; /** Matches (people you've both hooked pinkies with) can see your full profile. Others never can. */ showToMatches: boolean; /** Resting: hidden from new introductions, but existing plans and chats stay. */ paused: boolean;
   goal: string; kids: Kids; pace: string; firstDate: string[]; homeSafe: Record<string, "safe" | "help">; reports: { personId: string; reason: string; critical: boolean }[];
   pins: string[]; hours: string[]; offset: number;
   /** Places the user chose from the map that are not Koi picks, so pins, plans and chats can find them by key. */
@@ -34,7 +34,7 @@ export type State = {
 };
 export const initialState = (): State => ({
   loaded: false, lang: "en", consent: false, onboarded: false, name: "", area: "ari", birthYear: null, gender: null, openTo: "everyone",
-  prompts: ["", "", ""], qs: ["sunday", "looking", "ask"], koiTone: 0, btCode: "", showType: false, datingOn: true, paused: false, goal: "see", kids: "open", pace: "steady", firstDate: [], homeSafe: {}, reports: [], pins: [], hours: [], offset: 0, places: {}, ratings: {}, plays: {}, duels: 0, been: {}, taps: {}, ended: [], blocked: [], reported: [], pinkies: [], toast: null,
+  prompts: ["", "", ""], qs: ["sunday", "looking", "ask"], koiTone: 0, btCode: "", showType: false, quizTakes: 0, datingOn: true, showToMatches: true, paused: false, goal: "see", kids: "open", pace: "steady", firstDate: [], homeSafe: {}, reports: [], pins: [], hours: [], offset: 0, places: {}, ratings: {}, plays: {}, duels: 0, been: {}, taps: {}, ended: [], blocked: [], reported: [], pinkies: [], toast: null,
 });
 
 export const myAge = (s: State, now: number) => (s.birthYear ? new Date(now).getUTCFullYear() - s.birthYear : 30);
@@ -160,7 +160,7 @@ export function sendMessage(s: State, id: string, body: string, now: number): Se
   if (!pk || pk.status !== "active" || !text) return { ok: false, reason: "too_long" };
   const hasPlan = !!pk.venueKey && !!pk.startsAt;
   const mine = pk.messages.filter((m) => m.from === "me").length;
-  if (!chatAllowed({ planHasPlaceAndTime: hasPlan, mySentBeforePlan: mine, extraGranted: pk.moreGranted })) return { ok: false, reason: "limit" };
+  // No message budget before the date: talk as much as you like. Only the daily caps below apply.
   const scan = scanMessage(text, pk.confMe && pk.confThem);
   if (scan !== "ok") return { ok: false, reason: scan };
   const day = Math.floor((now + 7 * 3600_000) / 86400_000);

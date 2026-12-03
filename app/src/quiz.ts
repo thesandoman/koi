@@ -72,13 +72,13 @@ export const ALL_CODES = Object.keys(BTYPES);
 export type Result = { vector: number[]; margin: number[]; unsure: number[]; picks: number; top: Code; range: Code[]; blend: Code[]; rough: boolean };
 
 /** picks: for each scenario, the chosen answer index or NONE. "None of these are me" counts as answered but casts no vote. */
-export function scoreQuiz(picks: number[]): Result {
+export function scoreQuiz(picks: number[], order: number[] = picks.map((_, i) => i)): Result {
   const plus = [0, 0, 0, 0], n = [0, 0, 0, 0];
   const last: number[][] = [[], [], [], []];
   const offered: Record<string, number> = {}, picked: Record<string, number> = {};
   let real = 0;
   picks.forEach((pick, qi) => {
-    const q = SCENARIOS[qi];
+    const q = SCENARIOS[order[qi] ?? qi];
     if (!q || pick === NONE || pick == null || !q.answers[pick]) return;
     real++;
     for (const a of q.answers) offered[a.type] = (offered[a.type] ?? 0) + 1;
@@ -112,3 +112,15 @@ export function scoreQuiz(picks: number[]): Result {
   return { vector, margin, unsure, picks: real, top, range, blend, rough: real < ROUGH_START };
 }
 export const typeName = (code: Code, lang: Lang) => (BTYPES[code] ? (lang === "th" ? BTYPES[code].nameTh : BTYPES[code].nameEn) : code);
+
+/** A tiny seeded random, so a quiz attempt keeps its order while you take it but every attempt is different. */
+const rng = (seed: number) => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+/** The scenario order and each scenario's answer order for one attempt. The answer to each scenario is kept by its original index, so scoring never depends on position. */
+export function attempt(takes: number) {
+  const r = rng(takes * 7919 + 101);
+  const shuffle = <T,>(xs: T[]) => xs.map((x) => [r(), x] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const order = shuffle(SCENARIOS.map((_, i) => i));
+  const answers: Record<number, number[]> = {};
+  for (const i of order) answers[i] = shuffle([0, 1, 2, 3]);
+  return { order, answers };
+}

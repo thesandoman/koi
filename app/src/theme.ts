@@ -1,8 +1,8 @@
 import { useColorScheme } from "react-native";
 
 export const palette = {
-  light: { bg: "#FBF1F0", bg2: "#F5DFE0", card: "#FFFAF8", ink: "#2A1620", body: "#6A4753", line: "#EACDCF", rose: "#C42E57", onRose: "#FFFFFF", leaf: "#3A7A62", leafSoft: "#E6F0E8", onLeaf: "#FFFFFF" },
-  dark: { bg: "#1F1119", bg2: "#2A1822", card: "#331E2A", ink: "#FBEDEE", body: "#CDAAB5", line: "#4B2E3B", rose: "#F58AA8", onRose: "#2A1620", leaf: "#8FD1A8", leafSoft: "#263A30", onLeaf: "#2A1620" },
+  light: { bg: "#FBF1F0", bg2: "#F5DFE0", card: "#FFFAF8", ink: "#2A1620", body: "#6A4753", line: "#EACDCF", rose: "#C42E57", onRose: "#FFFFFF", leaf: "#8F5700", leafSoft: "#F9E8C8", onLeaf: "#FFFFFF" },
+  dark: { bg: "#1F1119", bg2: "#2A1822", card: "#331E2A", ink: "#FBEDEE", body: "#CDAAB5", line: "#4B2E3B", rose: "#F58AA8", onRose: "#2A1620", leaf: "#F2C46B", leafSoft: "#3C2D12", onLeaf: "#2A1620" },
 } as const;
 export type Colors = { [K in keyof typeof palette.light]: string };
 

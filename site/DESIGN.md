@@ -207,3 +207,13 @@ Generous and soft: pills for actions and chips (9999px), 32px cells in the bento
 - **Don't** use gradients, glass blur or hard offset shadows.
 - **Don't** add eyebrow labels above headings or numbered steps.
 - **Don't** invent statistics, testimonials or partner names.
+
+## Brand colours (updated)
+
+Koi has three main colours, each with one job:
+
+- **Rose `#C42E57`** (`#F58AA8` on dusk): love and action. Primary buttons and the moment two people unlock.
+- **Plum `#2A1620`** (`#FBEDEE` on dusk): ink and depth. All type, the ground at night, the dark pill buttons.
+- **Marigold `#8F5700`** (`#F2C46B` on dusk), with the wash `#F9E8C8`: warmth and state. Yours, private, confirmed, selected. It replaces the earlier green, which read as clinical on a romantic ground. The token is still named `leaf` in code.
+
+The ground is blush `#FBF1F0`, with `#F5DFE0` for inset areas. Marigold text on blush is 6:1; marigold fills carry blush text.
