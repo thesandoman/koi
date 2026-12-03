@@ -5,6 +5,8 @@ import { useColors } from "@/theme";
 import { useKoi } from "@/engine/store";
 import { LinkText, Screen, T } from "@/components/ui";
 import { fmtIn, fmtTime } from "@/lib/format";
+import { KoiFish } from "@/components/KoiFish";
+import { Pond } from "@/components/Pond";
 
 /** Four steps from hooked to both-in. Filled dots are done; the next one is outlined. */
 function Trail({ steps, labels }: { steps: boolean[]; labels: string[] }) {
@@ -34,7 +36,15 @@ export default function Plans() {
   return (
     <Screen pad={24}>
       <T v="title" accessibilityRole="header">{t("plans.h")}</T>
-      {s.pinkies.length === 0 && <T muted style={{ paddingVertical: 24 }}>{t("plans.empty")}</T>}
+      {s.pinkies.length === 0 && (
+        <View style={{ paddingVertical: 24, gap: 10, minHeight: 360 }}>
+          <Pond seed="plans-empty" h={360} />
+          <KoiFish tone={1} awake size={130} range={300} />
+          <T v="display" style={{ fontSize: 34, lineHeight: 38 }}>{t("plans.quiet")}</T>
+          <T muted>{t("plans.empty")}</T>
+          <LinkText label={t("plans.go")} tone="rose" onPress={() => router.push("/intros")} />
+        </View>
+      )}
       {s.pinkies.map((pk) => {
         const p = personById.get(pk.personId)!;
         const name = personName(p, s.lang);

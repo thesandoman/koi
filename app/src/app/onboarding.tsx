@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { TextInput, View } from "react-native";
+import { Pressable, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AREAS, areaName, type Gender } from "@/data";
 import { assertAdult } from "@/rules/koi-rules";
 import { fonts, radius, useColors } from "@/theme";
 import { useKoi } from "@/engine/store";
-import { Btn, Chip, LinkText, Private, Screen, T } from "@/components/ui";
+import { Btn, Chip, LinkText, Private, Screen, T, hap } from "@/components/ui";
+import { Welcome } from "@/components/Welcome";
 import { MapCanvas } from "@/components/MapCanvas";
 import { HoursGrid } from "@/components/HoursGrid";
 
@@ -16,6 +17,7 @@ export default function Onboarding() {
   const router = useRouter();
   const c = useColors();
   const [step, setStep] = useState(0);
+  const [openRow, setOpenRow] = useState(0);
   const [birth, setBirth] = useState(s.birthYear ? String(s.birthYear) : "");
   const [err, setErr] = useState("");
 
@@ -42,26 +44,22 @@ export default function Onboarding() {
   };
   const finish = () => { set({ onboarded: true }); router.replace("/intros"); };
 
-  if (step === 0) {
-    return (
-      <Screen>
-        {lang}
-        <View style={{ height: 24 }} />
-        <T v="display">{t("ob.h")}</T>
-        <T muted>{t("ob.p")}</T>
-        <Private><T v="small">{t("ob.sample")}</T></Private>
-        <Btn variant="primary" label={t("ob.start")} onPress={() => setStep(1)} />
-      </Screen>
-    );
-  }
+  if (step === 0) return <Welcome onStart={() => setStep(1)} />;
   if (step === 1) {
+    const rows = [["ob.c1h", "ob.c1b"], ["ob.c2h", "ob.c2b"], ["ob.c3h", "ob.c3b"]] as const;
     return (
       <Screen>
-        <T v="title" accessibilityRole="header">{t("ob.consent.h")}</T>
-        <T muted>{t("ob.consent.p1")}</T>
-        <T muted>{t("ob.consent.p2")}</T>
+        <T v="display" style={{ fontSize: 40, lineHeight: 42 }} accessibilityRole="header">{t("ob.consent.h")}</T>
+        <T muted>{t("ob.consent.tap")}</T>
+        {rows.map(([h, b], n) => (
+          <Pressable key={h} accessibilityRole="button" accessibilityState={{ expanded: openRow === n }} onPress={() => { hap("light"); setOpenRow(openRow === n ? -1 : n); }} style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: c.line, minHeight: 56, justifyContent: "center" }}>
+            <T v="title" style={{ color: openRow === n ? c.leaf : c.ink }}>{t(h)}</T>
+            {openRow === n && <T muted style={{ marginTop: 6 }}>{t(b)}</T>}
+          </Pressable>
+        ))}
+        <View style={{ height: 8 }} />
         <Btn variant="ink" label={t("ob.consent.agree")} onPress={() => { set({ consent: true }); setStep(2); }} />
-        <Btn variant="quiet" label={t("common.back")} onPress={() => setStep(0)} />
+        <LinkText label={t("common.back")} tone="muted" onPress={() => setStep(0)} />
       </Screen>
     );
   }
