@@ -28,6 +28,7 @@ export default function Me() {
   const router = useRouter();
   const f = fonts[s.lang];
   const [confirm, setConfirm] = useState(false);
+  const [pondW, setPondW] = useState(300);
   const [leaving, setLeaving] = useState(false);
   const [why, setWhy] = useState("");
   const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
@@ -42,9 +43,9 @@ export default function Me() {
         <T v="small" muted>{t("me.hello")}</T>
         <T v="display" style={{ fontSize: 56, lineHeight: 58, marginTop: 4 }} accessibilityRole="header">{s.name || t("me.noName")}</T>
         <T muted style={{ marginTop: 6 }}>{t("me.around", { area: areaName(s.area, s.lang) })}</T>
-        <View style={{ marginTop: 28, alignItems: "flex-start" }}>
+        <View onLayout={(e) => setPondW(e.nativeEvent.layout.width)} style={{ marginTop: 28, alignItems: "flex-start" }}>
           <Pressable accessibilityRole="switch" accessibilityState={{ checked: s.datingOn }} accessibilityLabel={s.datingOn ? t("me.swimming") : t("me.resting")} accessibilityHint={t("me.koiHint")} onPress={() => { dating(!s.datingOn); hap("light"); }}>
-            <KoiFish tone={s.koiTone} awake={s.datingOn} />
+            <KoiFish tone={s.koiTone} awake={s.datingOn} range={pondW} />
           </Pressable>
           <T style={{ marginTop: 4 }}>{s.datingOn ? t("me.swimming") : t("me.resting")}</T>
           <View style={{ flexDirection: "row", columnGap: 22 }}>
